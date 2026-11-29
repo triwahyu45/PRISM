@@ -40,3 +40,6 @@ if (typeof window !== 'undefined') {
      // Render final state immediately without animation
    });
    ```
+
+## 4. 10 Kinetic Text Animation Vocabulary (GSAP Quick Reference)
+- **Typewriter** (char-by-char reveal), **Tracking** (`letterSpacing` widen), **Letter wave** (staggered per-char sine `y`), **Mask reveal** (`overflow: hidden` + `yPercent: 100 -> 0`), **Highlighter wipe** (`scaleX: 0 -> 1`, `transformOrigin: 'left'`), **Blur-in** (`filter: blur(12px -> 0px)` + `opacity`), **Counting** (numeric tween + `tabular-nums`), **Spring pop** (`scale` with `back.out(1.7)` / elastic), **Text morph** (word-to-word blur/char transition), **Scramble** (random glyphs decoding left-to-right).
