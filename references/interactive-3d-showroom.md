@@ -48,3 +48,19 @@ Follow these 7 progressive stages (matching a clean modular commit/prompt cadenc
 1. **Visual Multi-Mode Proof**: Capture desktop (`1440x900`) and mobile (`375x812`) screenshots via Playwright/DevTools in **all 4 modes** (`Studio`, `Explode @ 1.0`, `X-Ray`, `Drive`).
 2. **Zero Console/WebGL Errors**: Confirm 0 JS exceptions, 0 shader compile warnings, and 0 missing textures.
 3. **Physics & Geometry Sanity**: Confirm wheels sit flush on `y = 0` in Studio mode (no floating or sinking), exploded parts have zero mesh clipping/inversion, and X-Ray toggle restores original PBR materials cleanly.
+
+---
+
+## 8. Mechanical Teardown Simulator & Live-Gauge Cutaway Engine (`elvarofficial/teardown` Pattern)
+
+Use this pattern whenever a user wants an **interactive working machine explainer** (V8 engine, landing gear, linkage/walking robot, gearbox, pump) packaged as a single offline HTML app (`~800 KB`) that also records 60fps video:
+
+1. **Single-Source Pure-JS Kinematic Model (`kin.js`, Zero Three.js)**:
+   - Model real dimensions in real units (mm, teeth, module, link lengths, firing order) driven by **one primary DoF** (e.g., crank angle, hydraulic stroke `0..1`, or wind/RPM).
+   - Output **both** every 3D part pose (`position`/`rotation`) AND every live telemetry readout (RPM, pressure/PV indicator curve, valve timing, foot-contact chart) from the exact same math function so gauges never desync from the 3D motion.
+2. **3-Mode Cutaway & Subsystem Inspector**:
+   - Provide `Solid` | `Glass` (transparent housing/cylinder liners) | `Section` (clipping-plane cutaway) toggles alongside **Subsystem Picker buttons** (e.g., track a single cylinder through its 4-stroke cycle) and scrubbable phase/RPM sliders.
+3. **Idle Auto-Tour with Virtual Cursor Handoff**:
+   - When idle, run a scripted camera + subsystem tour with a smooth virtual cursor clicking controls; **immediately yield control** to the visitor on the first pointer drag or button click.
+4. **Dual-Mode `shared/` + `live/` + `film/` Architecture**:
+   - Keep the machine model in `<name>-shared/`, interactive visitor controls in `<name>-live/`, and deterministic `timeline.json` choreography in `<name>-film/` so the exact same code renders a 60fps Playwright+FFmpeg video synced to procedural/Foley SFX (`SONIC`).
