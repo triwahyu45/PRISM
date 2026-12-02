@@ -1,6 +1,6 @@
 ---
 name: PRISM
-description: End-to-end Web Motion & UI Craft suite combining frame-by-frame animation cloning (reanimate), self-contained HTML+SVG editorial diagrams (52 archetypes), Impeccable UI critique/polish verbs, GSAP 3 + ScrollTrigger motion, Karpathy surgical coding discipline, and Chrome DevTools visual/LCP QA.
+description: Web Motion, UI Craft & 3D Showroom suite — animation cloning, 52 SVG diagrams, Impeccable polish, GSAP 3, interactive Three.js 3D showrooms, Karpathy rules, & DevTools QA.
 ---
 
 # Prism — Web Motion, UI Craft & Verification
