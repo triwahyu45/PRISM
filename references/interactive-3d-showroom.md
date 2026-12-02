@@ -1,0 +1,50 @@
+# Interactive Web 3D Product Showroom (Single-Photo to Driveable Three.js App)
+
+Blueprint for turning a **single reference photo** of any physical product or vehicle into an agency-grade, interactive Three.js web showroom with **360° orbit inspection, exploded-view assembly breakdown, X-ray cutaway shader mode, and live terrain/suspension driving physics**—built 100% in local code (Three.js r186+ ESM, zero paid SaaS).
+
+- **Cross-Skill Pairing**:
+  - **`KURA`**: Always query `kura` MCP (`search_assets`) first for reusable wheel/chassis/prop ESM builders, and persist newly built modular parts via `save_asset`.
+  - **`STUDIO`**: Pair with [`STUDIO/references/motion3d-19-styles.md`](../../STUDIO/references/motion3d-19-styles.md) (`PRECISION` / `BONGKAR` presets) if the interactive showroom also needs a deterministic 60fps MP4 promo render.
+
+---
+
+## 7-Stage Build Pipeline (Photo -> Client-Ready 3D Showroom)
+
+Follow these 7 progressive stages (matching a clean modular commit/prompt cadence so each layer is verified before adding complexity):
+
+1. **Stage 1 — Proportions & Silhouette Blueprint (From 1 Reference Photo)**
+   - Extract exact aspect ratios (wheelbase, track width, ride height, cab-to-bed ratio, overhangs, wheel diameter) and material palette (clearcoat paint, matte rubber, brushed alloy, tinted glass, emissive LEDs) from the reference photo.
+   - Establish a single-unit metric scale (`1 unit = 1 meter`) and lock `y = 0` at the ground contact plane.
+2. **Stage 2 — Modular Hierarchical Assembly (`THREE.Group` Rig)**
+   - Never merge everything into one monolithic mesh. Organize into named semantic groups so Exploded View and Suspension Physics work cleanly:
+     - `rootGroup` -> `chassisGroup` (`frame`, `suspensionArms`, `drivetrain`) + `bodyGroup` (`cab`, `hood`, `doors`, `bed`, `bumpers`, `glass`, `lights`) + `wheelsGroup` (`FL`, `FR`, `RL`, `RR` with separate `steeringPivot` -> `spinHub` -> `tire` + `rim` + `brakeDisc`).
+   - Use smooth PBR materials (`MeshPhysicalMaterial` with `clearcoat`, `roughness`, `metalness`) + studio PMREM environment (`RoomEnvironment` or CC0 HDRI via `KURA`) + soft contact shadow plane.
+3. **Stage 3 — 360° Studio Orbit & Cinematic Camera Presets**
+   - `OrbitControls` with damping (`enableDamping = true`, `dampingFactor = 0.05`), polar clamp (`maxPolarAngle = Math.PI * 0.485` so camera never clips underground), and smooth `minDistance`/`maxDistance`.
+   - Camera preset buttons (`3/4 Hero`, `Front`, `Side Profile`, `Interior/Top`, `Wheel Close-up`) interpolated with eased slerp/lerp (never instant snaps).
+4. **Stage 4 — Interactive Exploded View (Part-by-Part Breakdown)**
+   - Store each semantic part's `homePos: Vector3` and `explodeOffset: Vector3` (radial + vertical separation, e.g., hood `+Y/+Z`, doors `±X`, wheels outward `±X`, bed `-Z`, roof `+Y`, drivetrain `-Y`).
+   - Drive a single `explodeFactor` (`0.0 .. 1.0`) via smooth slider or toggle (`gsap` or critically damped lerp) + optional hover callout badges (`CSS2DRenderer` or projected screen-space HUD labels) that reveal part specs without overlapping.
+5. **Stage 5 — X-Ray / Cutaway Inspection Mode**
+   - Toggle cleanly between **Studio PBR** and **X-Ray Mode**:
+     - Outer shell (`bodyGroup`, `glass`): switch to Fresnel/rim-lit translucent shader (`transparent: true`, `opacity: 0.14–0.22`, `depthWrite: false`, cyan/ice-blue Fresnel rim glow) + crisp `EdgesGeometry` wireframe overlay.
+     - Inner mechanics (`frame`, `engine`, `suspension`, `battery`/`drivetrain`): keep solid or highlight in high-contrast accent (`#38bdf8` / `#f59e0b`) so internal engineering reads unmistakably through the shell.
+   - Always cache original materials on init so toggling back to Studio PBR is 100% lossless.
+6. **Stage 6 — Live Terrain & Real Suspension Driving Mode**
+   - Switch from studio turntable to a **drivable procedural terrain** (e.g., snowy hills / desert dunes via deterministic simplex/FBM heightfield `getHeight(x, z)` + matching surface normal `getNormal(x, z)`).
+   - **4-Wheel Spring-Damper Suspension**:
+     - For each wheel, sample terrain height `h_i = getHeight(wx, wz)` and compute compression `comp_i = clamp(restLen - (wheelY - h_i), 0, maxTravel)`.
+     - Apply spring + damper force (`F = k * comp - c * vel`) to drive body pitch, roll, and heave smoothly (`bodyGroup.position.y`, `rotation.x`, `rotation.z`) while each wheel hub tracks terrain height independently.
+     - Support WASD / Arrow keys + mobile touch pedal/steer controls, front-wheel Ackermann steering pivot, velocity-locked wheel spin (`deltaAngle = speed * dt / wheelRadius`), and snow/dust particle kick-up + subtle tire tracks.
+7. **Stage 7 — Showroom HUD & Client Polish (Anti-AI-Slop)**
+   - Keep HUD ultra-clean, translucent matte (`backdrop-filter: blur(12px)`, `1px solid rgba(255,255,255,0.12)`), pinned to edges so **>= 80% of the viewport stays unobstructed** for the 3D hero.
+   - Controls: Mode Switcher (`Studio` | `Explode` | `X-Ray` | `Drive`), Explode Slider, Paint Swatches (live clearcoat color swap), Camera Presets, and FPS/Telemetry readout in Drive mode.
+   - Respect `window.devicePixelRatio` capped at `Math.min(dpr, 2)` for smooth 60fps on laptops and mobile.
+
+---
+
+## Mandatory Showroom QA Checklist (Before Delivery)
+
+1. **Visual Multi-Mode Proof**: Capture desktop (`1440x900`) and mobile (`375x812`) screenshots via Playwright/DevTools in **all 4 modes** (`Studio`, `Explode @ 1.0`, `X-Ray`, `Drive`).
+2. **Zero Console/WebGL Errors**: Confirm 0 JS exceptions, 0 shader compile warnings, and 0 missing textures.
+3. **Physics & Geometry Sanity**: Confirm wheels sit flush on `y = 0` in Studio mode (no floating or sinking), exploded parts have zero mesh clipping/inversion, and X-Ray toggle restores original PBR materials cleanly.

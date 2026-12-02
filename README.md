@@ -49,6 +49,7 @@ git clone https://github.com/triwahyu45/PRISM.git ~/.claude/skills/PRISM
 - `references/reanimate-and-devtools-qa.md` — Frame-by-frame motion cloning & LCP/CLS QA
 - `references/karpathy-coding-rules.md` — Surgical diff & anti-over-engineering rules
 - `references/taste-and-web-guidelines.md` — Taste 9 rules, Image-to-Code tokens, Web Interface accessibility checks, & Gemini Frontend Design rules (`google-gemini/demolab`)
+- `references/interactive-3d-showroom.md` — 7-stage single-photo to interactive Three.js 3D product showroom (360° orbit, exploded view, X-ray cutaway shader, & 4-wheel suspension driving)
 
 ## When to Trigger / Search Keywords
 
