@@ -1,6 +1,8 @@
 ---
-name: PRISM
-description: Web Motion, UI Craft & 3D Showroom suite — animation cloning, 52 SVG diagrams, Impeccable polish, GSAP 3, interactive Three.js 3D showrooms, Karpathy rules, & DevTools QA.
+name: prism
+description: Web Motion, UI Craft & Interactive 3D Showroom suite covering animation cloning, 52 SVG diagrams, Impeccable polish, GSAP 3, interactive Three.js 3D showrooms, Teardown mechanical live-gauge cutaway simulators, Karpathy surgical coding, and DevTools QA. Use when building web UIs, SVG diagrams, or interactive 3D web apps. Do NOT use for offline MP4 video rendering (use studio or atelier).
+license: MIT
+compatibility: Node.js, modern browser / Playwright / Chrome DevTools
 ---
 
 # Prism — Web Motion, UI Craft & Verification
