@@ -19,6 +19,7 @@ Complete frontend craft loop: **Clone reference motion (`reanimate`) → Design 
 - **Karpathy Surgical Coding Rules**: [`references/karpathy-coding-rules.md`](references/karpathy-coding-rules.md)
 - **Anti-Slop Taste, Image-to-Code & Web Guidelines**: [`references/taste-and-web-guidelines.md`](references/taste-and-web-guidelines.md)
 - **Interactive Web 3D Product Showroom & Mechanical Teardown Simulator (Three.js)**: [`references/interactive-3d-showroom.md`](references/interactive-3d-showroom.md) *(single-photo to 360° orbit, exploded view, X-ray/glass/section cutaway, live-gauge kinematic `kin.js` simulators, auto-tour, & suspension driving; pairs with `KURA`, `FORGE`, & `STUDIO`)*
+- **Anatomy Interactive Isometric SVG + Hybrid WebGL Explainers**: [`references/anatomy-isometric-svg.md`](references/anatomy-isometric-svg.md) *(precision 3D-to-isometric SVG solids, 4-tone shading, per-frame painter's order, isometric WebGL shader sandwiches, `--light`/A4 PDF, & 5-invariant geometric `--audit` gate)*
 ---
 
 ## Mandatory Self-Audit & Revise-Before-Delivery Gate
