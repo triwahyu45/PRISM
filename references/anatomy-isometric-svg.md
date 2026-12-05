@@ -1,6 +1,8 @@
-# Anatomy — Interactive Isometric SVG + Hybrid WebGL Technical Illustrations (`wheresryan22/anatomy` Pattern)
+# Anatomy — Interactive Isometric SVG + Hybrid WebGL Technical Illustrations (`wheresryan22/anatomy`)
 
-Craft blueprint (distilled from `wheresryan22/anatomy`, MIT) for building **interactive, Linear-style isometric SVG figures** of physical machines, instruments, and technical systems (record players, dial gauges, computers, arcade cabinets, rocket engines, optics rigs) with **optional isometric-registered WebGL shaders**, **dual dark/light themes**, **A4 PDF printouts**, and **automated geometric verification (`--audit`)**.
+> **Installed Runnable Kit**: The full `wheresryan22/anatomy` skill (MIT — `kit/lathe.mjs`, `kit/tube.mjs`, `kit/turn.mjs`, `kit/audit.mjs`, and 8 working `examples/`) is installed locally as sibling skill **`anatomy`** (`../anatomy/SKILL.md`). Always load `anatomy` and run its actual `kit/` + `node build.mjs --audit` directly instead of rewriting the isometric engine from scratch.
+
+Craft blueprint for building **interactive, Linear-style isometric SVG figures** of physical machines, instruments, and technical systems (record players, dial gauges, computers, arcade cabinets, rocket engines, optics rigs) with **optional isometric-registered WebGL shaders**, **dual dark/light themes**, **A4 PDF printouts**, and **automated geometric verification (`--audit`)**.
 
 ---
 

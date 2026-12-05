@@ -1,5 +1,7 @@
 # Reanimate Motion Cloning & Chrome DevTools QA
 
+> **Installed Runnable Kit**: The full `reanimate` skill (`capture.ts`, `compare.ts`, `easing.ts`, `frames.ts`, `gl.ts`, `sheet.ts`) is installed locally as sibling skill **`reanimate`** (`../reanimate/SKILL.md`). Always execute its actual scripts directly instead of rewriting capture/comparison pipelines from scratch.
+
 ## 1. Frame-by-Frame Motion Cloning (`reanimate`)
 When rebuilding an animation from a live site, MP4, GIF, or Lottie reference:
 1. **Pick Fidelity Level First**:
