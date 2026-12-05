@@ -53,6 +53,8 @@ Follow these 7 progressive stages (matching a clean modular commit/prompt cadenc
 
 ## 8. Mechanical Teardown Simulator & Live-Gauge Cutaway Engine (`elvarofficial/teardown` Pattern)
 
+> **Installed Runnable Kit**: The full `elvarofficial/teardown` skill (MIT — `sims/build.mjs`, `sims/capture.mjs`, `sfx/synth.py`, and `v8-*`/`cessna-*`/`strandbeest-*` examples) is installed locally as sibling skill **`teardown`** (`../teardown/SKILL.md`). Always load `teardown` and reuse its actual `sims/` + `sfx/` kit directly when building live-gauge 3D machine simulators.
+
 Use this pattern whenever a user wants an **interactive working machine explainer** (V8 engine, landing gear, linkage/walking robot, gearbox, pump) packaged as a single offline HTML app (`~800 KB`) that also records 60fps video:
 
 1. **Single-Source Pure-JS Kinematic Model (`kin.js`, Zero Three.js)**:
