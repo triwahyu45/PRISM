@@ -1,6 +1,6 @@
 ---
 name: prism
-description: Web Motion, UI Craft & Interactive 3D Showroom suite covering animation cloning, 52 SVG diagrams, Impeccable polish, GSAP 3, interactive Three.js 3D showrooms, Teardown mechanical live-gauge cutaway simulators, Karpathy surgical coding, and DevTools QA. Use when building web UIs, SVG diagrams, or interactive 3D web apps. Do NOT use for offline MP4 video rendering (use studio or atelier).
+description: "PRIMARY frontend Web Motion, UI Craft & Interactive 3D Showroom suite (GSAP 3, SVG diagrams, Three.js showrooms, Teardown cutaways, Karpathy surgical diffs, Playwright/DevTools desktop+mobile screenshot QA). Use for interactive web apps/UIs; NOT offline MP4 video rendering (studio/atelier)."
 license: MIT
 compatibility: Node.js, modern browser / Playwright / Chrome DevTools
 ---
@@ -14,10 +14,10 @@ Complete frontend craft loop: **Clone reference motion (`reanimate`) → Design 
 ## Sub-Modules
 
 - **Editorial Diagrams (52 Archetypes) & Impeccable Verbs**: [`references/editorial-diagrams-and-impeccable.md`](references/editorial-diagrams-and-impeccable.md)
-- **GSAP 3 & ScrollTrigger Motion**: [`references/gsap-motion-design.md`](references/gsap-motion-design.md)
+- **GSAP 3 & ScrollTrigger Motion**: [`references/gsap-motion-design.md`](references/gsap-motion-design.md) *(+ installed local official `gsap-skills` router for `gsap-core`, `ScrollTrigger`, `SplitText`, `MorphSVG`, `Flip`, `useGSAP`)*
 - **Reanimate Motion Cloning & DevTools QA**: [`references/reanimate-and-devtools-qa.md`](references/reanimate-and-devtools-qa.md)
-- **Karpathy Surgical Coding Rules**: [`references/karpathy-coding-rules.md`](references/karpathy-coding-rules.md)
-- **Anti-Slop Taste, Image-to-Code & Web Guidelines**: [`references/taste-and-web-guidelines.md`](references/taste-and-web-guidelines.md)
+- **Karpathy Surgical Coding Rules**: [`references/karpathy-coding-rules.md`](references/karpathy-coding-rules.md) *(+ installed local `karpathy-guidelines` kit)*
+- **Anti-Slop Taste, Image-to-Code & Web Guidelines**: [`references/taste-and-web-guidelines.md`](references/taste-and-web-guidelines.md) *(+ installed local Google Labs `stitch-skills` router for Stitch UI design/build workflows)*
 - **Interactive Web 3D Product Showroom & Mechanical Teardown Simulator (Three.js)**: [`references/interactive-3d-showroom.md`](references/interactive-3d-showroom.md) *(single-photo to 360° orbit, exploded view, X-ray/glass/section cutaway, live-gauge kinematic `kin.js` simulators, auto-tour, & suspension driving; pairs with `KURA`, `FORGE`, & `STUDIO`)*
 - **Anatomy Interactive Isometric SVG + Hybrid WebGL Explainers**: [`references/anatomy-isometric-svg.md`](references/anatomy-isometric-svg.md) *(precision 3D-to-isometric SVG solids, 4-tone shading, per-frame painter's order, isometric WebGL shader sandwiches, `--light`/A4 PDF, & 5-invariant geometric `--audit` gate)*
 ---

@@ -1,0 +1,46 @@
+{
+  "skill_name": "prism",
+  "version": "1.0",
+  "evals": [
+    {
+      "id": 1,
+      "type": "positive",
+      "prompt": "Bikinin halaman web showroom produk 3D interaktif pakai Three.js dengan orbit 360 derajat, tombol exploded view, dan audit tampilan desktop + mobile via Chrome DevTools.",
+      "expected_trigger": "prism"
+    },
+    {
+      "id": 2,
+      "type": "positive",
+      "prompt": "Tolong poles UI landing page web ini biar desainnya tajam anti-AI-slop, rapikan diagram SVG editorialnya, dan pastikan 0 console error serta 0 CLS.",
+      "expected_trigger": "prism"
+    },
+    {
+      "id": 3,
+      "type": "positive",
+      "prompt": "Buatkan aplikasi web interaktif dengan animasi UI halus, surgical diff minimal, dan verifikasi screenshot desktop serta mobile 375x812 pakai Playwright.",
+      "expected_trigger": "prism"
+    },
+    {
+      "id": 4,
+      "type": "negative",
+      "prompt": "Render video MP4 offline 60fps 9:16 untuk kinetic typography musik pakai Playwright + FFmpeg subframe motion blur.",
+      "expected_alternatives": [
+        "studio"
+      ]
+    },
+    {
+      "id": 5,
+      "type": "negative",
+      "prompt": "Render adegan 3D photorealistic pakai Cycles PBR di Blender headless (.blend) dari skrip Python bpy.",
+      "expected_alternatives": [
+        "atelier"
+      ]
+    },
+    {
+      "id": 6,
+      "type": "task",
+      "prompt": "Sebutkan gate verifikasi wajib sebelum merilis UI, animasi web, atau diagram menurut standar PRISM.",
+      "expected_output": "Menangkap screenshot live pada tampilan desktop dan mobile (375x812) via Chrome DevTools atau Playwright untuk inspeksi visual, serta memastikan 0 console/network error, 0 layout shift (CLS), dan perataan SVG/tipografi bersih."
+    }
+  ]
+}
