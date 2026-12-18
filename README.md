@@ -1,6 +1,6 @@
 # PRISM — Web Motion, Editorial SVG Diagrams & UI Craft
 
-![PRISM Showcase](https://raw.githubusercontent.com/triwahyu45/ARSENAL/main/assets/showcase/showcase_prism.jpg)
+![PRISM preview](social-preview.jpg)
 
 AI Agent Skill for **Antigravity**, **Claude Code**, and **OpenAI Codex**. Complete frontend craft suite: frame-by-frame animation cloning (`reanimate`), 52 self-contained HTML+SVG diagram archetypes, Impeccable UI critique/polish, GSAP 3 + ScrollTrigger, Karpathy surgical coding rules, and live DevTools QA.
 
