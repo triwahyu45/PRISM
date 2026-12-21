@@ -1,6 +1,6 @@
 ---
 name: prism
-description: "PRIMARY frontend Web Motion, UI Craft & Interactive 3D Showroom suite (GSAP 3, SVG diagrams, Three.js showrooms, Teardown cutaways, Karpathy surgical diffs, Playwright/DevTools desktop+mobile screenshot QA). Use for interactive web apps/UIs; NOT offline MP4 video rendering (studio/atelier)."
+description: "PRIMARY frontend Web Motion, UI Craft, Anti-Slop Image Generation & Interactive 3D Showroom suite (GSAP 3, SVG diagrams, Three.js showrooms, Teardown cutaways, optical image prompting, Karpathy surgical diffs, Playwright/DevTools desktop+mobile QA). Use for interactive web apps/UIs or non-slop image prompts; NOT offline MP4 video rendering (studio/atelier)."
 license: MIT
 compatibility: Node.js, modern browser / Playwright / Chrome DevTools
 ---
@@ -23,6 +23,7 @@ Complete frontend craft loop: **Clone reference motion (`reanimate`) → Design 
 - **Anatomy Interactive Isometric SVG + Hybrid WebGL Explainers**: [`references/anatomy-isometric-svg.md`](references/anatomy-isometric-svg.md) *(precision 3D-to-isometric SVG solids, 4-tone shading, per-frame painter's order, isometric WebGL shader sandwiches, `--light`/A4 PDF, & 5-invariant geometric `--audit` gate)*
 - **Interactive Visual Explainer Architecture (2-Engine Split, Color Lock, Evidence V2 & Dual Blind QA)**: [`references/visual-explainer-architecture.md`](references/visual-explainer-architecture.md) *(KeyShot CAD 4× MSAA `GTAOPass` vs Braun/Rams conceptual diagrams, `>=85%` canvas budget, single-source-of-truth `simModel`, & disjoint blind image/physics QA; pairs with installed local `visualize` v4.0 kit)*
 - **Interactive 3D Web Build-Lab Architecture (Three.js + SVG Schematics + Live Sim)**: [`references/interactive-3d-build-lab-architecture.md`](references/interactive-3d-build-lab-architecture.md) *(zero-bundler `kit.js` InstancedMesh electronics/hardware primitives, `makeModel()` part-registry, explode + floor-guard, `flyIn²` assembly, ERC-checked SVG schematics, live PID/IK-to-3D coupling, no-`eval` async script runner, & Playwright `projectPart()` test bridge)*
+- **Anti-Slop Image Generation & Consistency Sheets**: [`references/anti-slop-image-generation.md`](references/anti-slop-image-generation.md) + [`scripts/img_prompt_lint.py`](scripts/img_prompt_lint.py) *(7-slot optical prompt formula, zero-buzzword slop ban list, positive-framing rule, character/product triptych turnarounds, & model-agnostic routing for FLUX / Nano Banana / Dreamina / local)*
 ---
 
 ## Mandatory Self-Audit & Revise-Before-Delivery Gate
@@ -31,6 +32,7 @@ Before delivering any UI, animation, or diagram:
 1. Capture live rendered screenshots at desktop and mobile (`375x812`) via Chrome DevTools or Playwright, and inspect them visually.
 2. Confirm zero console/network errors, zero layout shift (CLS), and clean SVG/typography alignment; fix and re-check before reporting done.
 3. Check static markup with [ui_audit.py](scripts/ui_audit.py): `python -B scripts/ui_audit.py index.html --strict --json`.
+4. Before generating images, lint prompts with [img_prompt_lint.py](scripts/img_prompt_lint.py): `python -B scripts/img_prompt_lint.py --text "..." --strict --json`.
 
 ## Updates & Feedback (Optional)
 
