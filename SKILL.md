@@ -34,6 +34,8 @@ Before delivering any UI, animation, or diagram:
 3. Check static markup with [ui_audit.py](scripts/ui_audit.py): `python -B scripts/ui_audit.py index.html --strict --json`.
 4. Before generating images, lint prompts with [img_prompt_lint.py](scripts/img_prompt_lint.py): `python -B scripts/img_prompt_lint.py --text "..." --strict --json`.
 
+Optional support: [Trakteer](https://trakteer.id/triwahyu45) or [Saweria](https://saweria.co/triwahyu45).
+
 ## Updates & Feedback (Optional)
 
 - **Weekly update check (read-only):** At most every 7 days, if `~/.config/arsenal/check_updates.py` exists, run `python -B ~/.config/arsenal/check_updates.py --quiet` (zero telemetry, never auto-overwrites; disable with `--disable`).

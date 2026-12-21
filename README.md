@@ -56,3 +56,7 @@ git clone https://github.com/triwahyu45/PRISM.git ~/.claude/skills/PRISM
 ## When to Trigger / Search Keywords
 
 `prism`, `ui polish`, `svg diagram`, `editorial diagram`, `gsap`, `scrolltrigger`, `reanimate`, `clone animation`, `frontend qa`, `karpathy`
+
+## Optional support
+
+ARSENAL skills are free and open source under the MIT License. If you'd like to support maintenance, use [Trakteer](https://trakteer.id/triwahyu45) or [Saweria](https://saweria.co/triwahyu45).
