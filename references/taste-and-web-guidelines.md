@@ -46,3 +46,20 @@ High-signal layout, color, and typography guardrails tailored for Gemini 4 Neon 
 3. **Skip Hero Banners When Immediacy Wins**: Dashboards, analytics consoles, docs, blogs, directories, utilities, and resumes open **directly into live content or workspace**—never push real controls below a `100vh` marketing banner.
 4. **Abandon the `50/50` Split Hero Template**: When a hero is earned (brands, products, portfolios, launches), do not trap `<h1>` in a half-width left column with 3–4 stat boxes. Let oversized display type (`clamp(3.5rem, 7.5vw, 8rem)`, `<= 25` words supporting copy) or full-bleed imagery command the full viewport width.
 5. **Compact Single-Line Nav & `y = 0` Bleed**: Keep desktop nav on one compact line with a visually stronger brand wordmark; bleed hero media to `y = 0` behind a borderless header and add clean surface separation only on scroll.
+
+---
+
+## 5. Official `frontend-design` Critique Loop (`anthropics/skills`, Apache-2.0)
+
+Extra calibration rules distilled from Anthropic's official `frontend-design` skill:
+
+1. **Two-Pass Design Plan Before Code**: Draft a compact token plan (4–6 named hex colors, 1–2 distinct font families, ASCII layout sketch + alignment rule, 1-line uniqueness principle). Then **audit your own plan** — if any choice feels like a generic default you would emit for a different brief, revise it first and say why.
+2. **5 Common AI-Design Tells to Avoid (Unless Brief Requests Them)**:
+   - Cream background (`#F4F1EA`) + high-contrast serif + terracotta accent (`#D97757`).
+   - Near-black background + single bright acid-green or vermilion accent.
+   - Hairline-rule broadsheet grid with zero border-radius everywhere.
+   - Identical rounded SaaS cards with uniform grey shadow + decorative gradient washes.
+   - Template chrome: tracked `ALL-CAPS` eyebrows, middle-dot meta strings (`A · B · C`), spaced em-dash labels (`WORD — fragment`), monospace micro-labels, and `→` appended to every link.
+3. **Spend Boldness in One Place**: Let **one** hero/interaction element be memorable, keep surrounding UI quiet, avoid numbered markers (`01/02/03`) unless content is truly sequential, avoid scattered fade-slide-up entrances on every section, and do one *"remove one accessory"* pass before finishing.
+4. **Active-Voice Interface Copy**: Name controls for what users understand (not backend concepts), use specific active verbs (`"Save changes"`, not `"Submit"`), keep button → toast vocabulary consistent (`"Publish"` → `"Published"`), and make errors/empty states directional instead of apologetic or vague.
+5. **CSS Specificity Hygiene**: Avoid type selectors (`.section`) colliding with element selectors (`.cta`) on shared margin/padding rules.
