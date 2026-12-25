@@ -63,3 +63,21 @@ Extra calibration rules distilled from Anthropic's official `frontend-design` sk
 3. **Spend Boldness in One Place**: Let **one** hero/interaction element be memorable, keep surrounding UI quiet, avoid numbered markers (`01/02/03`) unless content is truly sequential, avoid scattered fade-slide-up entrances on every section, and do one *"remove one accessory"* pass before finishing.
 4. **Active-Voice Interface Copy**: Name controls for what users understand (not backend concepts), use specific active verbs (`"Save changes"`, not `"Submit"`), keep button → toast vocabulary consistent (`"Publish"` → `"Published"`), and make errors/empty states directional instead of apologetic or vague.
 5. **CSS Specificity Hygiene**: Avoid type selectors (`.section`) colliding with element selectors (`.cta`) on shared margin/padding rules.
+
+---
+
+## 6. 9-Pass `unslop` Redline Order (Credit: Damir Sokolovsky / `heydamir/unslop`, CC-BY-4.0)
+
+Adapted from [`heydamir/unslop`](https://github.com/heydamir/unslop) (CC-BY-4.0, Damir Sokolovsky) — when cleaning up an existing AI-looking/vibecoded screen, run a quick **Audit → Direction (5 lines: Product, Character, World, Moments, Signature) → 9 Ordered Passes**:
+
+1. **Spacing:** Lock everything to a `4px` grid; equal heights/paddings for peers; inner group gaps < outer section gaps; fix off-grid Tailwind one-offs.
+2. **Color:** One tinted neutral ramp + **3 text roles** (primary/secondary/muted) + **1 chrome accent** (`>= 4.5:1`); strip rainbow gradients, gradient text, glowing borders, blobs, and colored shadows. Reserve rich color for 1–2 product *moments*.
+3. **Icons:** Replace decorative emojis with 1 consistent line-icon set (e.g., `lucide`), uniform size/stroke (`16–18px`), colored by text role.
+4. **Copy:** Plain specific headlines, no exclamation marks (`!`/`!!`), no greetings (*"Welcome back!"*), no hype words (*supercharge, seamless, unlock, magic, AI-powered*), no unverified proof numbers; comparisons state baseline (`+12% vs last month`).
+5. **Type:** 1 UI font + max 1 partner (mono/display), weights `400/500` (`600` max), **sentence case everywhere**, `tabular-nums` in consistent format, no negative tracking on small text, no italic emphasis.
+6. **Layout:** Preserve sections/order; full desktop proportions for apps; calm empty space for hero text; 1 primary + max 1 secondary action; clean single-row nav; never zoom down dense tables on mobile (keep `>= 11px`).
+7. **Details:** Nested radii (`inner = outer - padding`, min `4px`), quiet hairlines (`6–10%` ink), keycaps for shortcuts, **1 main hero chart** + 1 accent per chart, pure stat cards (label + figure + delta, no decorative mini-charts).
+8. **Visuals:** Delete glossy blobs/orbs/floating cubes/holographic brains; show real product previews/data or one calm scene from the product's world.
+9. **Motion:** Kill idle loops (`animate-pulse`/`ping`, heading shimmer, breathing glows, `transition-all`, bouncy hover scales); animate only named `color`/`opacity`/`transform` with one calm curve and at most one entrance on load.
+
+*Polish mode rule:* If a screen only shows light slop, fix only audited issues around the existing brand. If no slop is present, say so plainly and stop.
