@@ -13,6 +13,7 @@ Complete frontend craft loop: **Clone reference motion (`reanimate`) → Design 
 
 ## Sub-Modules
 
+- **Golden Starter**: [`templates/showroom_3d_starter.html`](templates/showroom_3d_starter.html) (Three.js ESM dark graphite orbit showroom starter).
 - **Editorial Diagrams (52 Archetypes) & Impeccable Verbs**: [`references/editorial-diagrams-and-impeccable.md`](references/editorial-diagrams-and-impeccable.md)
 - **GSAP 3 & ScrollTrigger Motion**: [`references/gsap-motion-design.md`](references/gsap-motion-design.md) *(+ installed local official `gsap-skills` router for `gsap-core`, `ScrollTrigger`, `SplitText`, `MorphSVG`, `Flip`, `useGSAP`)*
 - **Reanimate Motion Cloning & DevTools QA**: [`references/reanimate-and-devtools-qa.md`](references/reanimate-and-devtools-qa.md)
