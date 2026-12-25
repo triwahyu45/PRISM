@@ -86,6 +86,22 @@ Browser-native twin of `ATELIER`'s 10-keyword Blender ladder (`../../atelier/ref
 | **9** | `PARTICLE SYSTEMS` | `THREE.Points` or `InstancedMesh` drifting airborne petals/snow/dust + floating surface particles on water (`y = waterY + 0.01`) | Count, drift speed, wind |
 | **10** | `BLOOM + COLOR GRADING` | `ACESFilmicToneMapping` + `EffectComposer` (`RenderPass` → subtle `UnrealBloomPass` → `OutputPass`/grade shader) | Bloom strength, exposure, saturation |
 
+### 12 Precision Graphics Terms (Replace `"Make It Realistic"`)
+Distilled from `@jdle.ai` (`DhVyJrrRDbo`) — swap vague realism words for these exact buildable terms in prompts and Three.js shaders (especially vehicles, rivers, canyons, and game-like demos):
+
+1. **Procedural Noise** (*breaks up flat ground*): seeded fBm/simplex vertex or canvas albedo breakup.
+2. **Normal Mapping** (*fakes every crack*): tangent-space `normalMap` for rock strata, asphalt, and seams without extra tris.
+3. **Roughness Map** (*shiny here, dusty there*): split glossy paint/metal (`0.15–0.3`) vs matte dust/tires (`0.8–0.95`) via `roughnessMap`.
+4. **Ambient Occlusion** (*shade where light can't reach*): `aoMap` or baked crevice darkening in wheel wells, under-chassis, and folds.
+5. **Soft Shadows** (*no more floating objects*): `PCFSoftShadowMap` with tuned `shadow.radius`/`bias` and grounded contact darkness.
+6. **Subsurface Scattering** (*sun leaks through thin material*): warm backlit transmission/wrap lighting on flags, leaves, sails, or cloth.
+7. **Planar Reflection** (*mirror water*): Three.js `Reflector` (or mirrored render target) for rivers/wet floors reflecting vehicles, walls, and sky.
+8. **Water Caustics** (*dancing light on riverbed*): animated Voronoi/projected caustic pattern over shallow submerged geometry.
+9. **Fresnel Rim Light** (*sun drawn round every edge*): view-angle rim term (`pow(1.0 - max(dot(N, V), 0.0), p)`) highlighting silhouettes.
+10. **Volumetric Fog** (*real distance*): `FogExp2` aerial perspective + soft directional haze separating foreground from distant cliffs.
+11. **Emissive Bloom** (*paint/boost becomes fire*): selective HDR `emissiveIntensity > 1` exhaust/lights feeding `UnrealBloomPass`.
+12. **Filmic Tone Mapping** (*saves the sky*): `THREE.ACESFilmicToneMapping` so blown-out sunset highlights recover into rich orange/pink/purple gradients.
+
 ### Web Performance & UX Rules
 - **Toggleable Stage Ladder + Presets:** Wire each stage `1..10` to an independent toggle (plus `Flat Low-Poly` vs `Cinematic` quick presets and a compact collapsible drawer keeping `>= 80%` canvas unobstructed).
 - **Mobile-Safe Defaults:** Cap `devicePixelRatio` at `Math.min(dpr, 2)`, lower shadow map/instancing/particle counts on touch screens, and provide a `WebGL context lost` fallback.
