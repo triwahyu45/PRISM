@@ -66,3 +66,27 @@ Use this pattern whenever a user wants an **interactive working machine explaine
    - When idle, run a scripted camera + subsystem tour with a smooth virtual cursor clicking controls; **immediately yield control** to the visitor on the first pointer drag or button click.
 4. **Dual-Mode `shared/` + `live/` + `film/` Architecture**:
    - Keep the machine model in `<name>-shared/`, interactive visitor controls in `<name>-live/`, and deterministic `timeline.json` choreography in `<name>-film/` so the exact same code renders a 60fps Playwright+FFmpeg video synced to procedural/Foley SFX (`SONIC`).
+
+---
+
+## 9. Web / Three.js 10-Step Interactive Realism Ladder (Live Browser Editor, Zero Blender)
+
+Browser-native twin of `ATELIER`'s 10-keyword Blender ladder (`../../atelier/references/bpy-studio-and-physics.md` §8): build any outdoor/architectural 3D scene inside a single interactive Three.js r186+ HTML page with **live toggles (`1..10`) and sliders** so users preview and tune every layer in real time on laptop or phone without installing Blender.
+
+| Step | Keyword | Three.js / WebGL Live Implementation | Editable Live Controls |
+| :--- | :--- | :--- | :--- |
+| **1** | `NOISE DISPLACEMENT` | Subdivided `PlaneGeometry` displaced with seeded 2D fBm/simplex noise; conform walls/props to `getHeight(x, z)` | Terrain height, seed, slope scale |
+| **2** | `PROCEDURAL MODELING` | Modular `THREE.Group` architectural builder (base, multi-tier walls, curved roofs, trim/ornaments) instead of raw boxes | Tier count, roof flare, trim toggle |
+| **3** | `INSTANCED FOLIAGE` | Branching trunks + `THREE.InstancedMesh` leaf/blossom clusters across 2–4 palette colors + low bushes | Density, species mix, sway strength |
+| **4** | `PBR MATERIALS` | Swap flat `MeshLambertMaterial` → `MeshPhysicalMaterial` / `MeshStandardMaterial` with canvas-generated roughness/bump maps & PMREM env | Roughness, metalness, patina tint |
+| **5** | `SHADOW MAPPING` | `PCFSoftShadowMap` directional sun (`2048` desktop / `1024` mobile) + hemisphere fill for eaves/canopy contact depth | Sun azimuth/elevation, shadow bias |
+| **6** | `WATER SHADER` | Flat plane → reflective rippled shader (`Reflector` or Fresnel + animated dual-normal wave bump, `opacity`/depth tint) | Wave speed, bump scale, tint |
+| **7** | `VOLUMETRIC LIGHT` | `FogExp2` distance mist + additive soft-gradient light-shaft planes/cones angled from the sun (lightweight, mobile-safe) | Mist density, shaft opacity |
+| **8** | `SKY LIGHTING` | Gradient sky dome shader (`day` → `lavender` → `peach-pink sunset`) + synced sun/hemisphere light bounce colors | Time-of-day slider / mood preset |
+| **9** | `PARTICLE SYSTEMS` | `THREE.Points` or `InstancedMesh` drifting airborne petals/snow/dust + floating surface particles on water (`y = waterY + 0.01`) | Count, drift speed, wind |
+| **10** | `BLOOM + COLOR GRADING` | `ACESFilmicToneMapping` + `EffectComposer` (`RenderPass` → subtle `UnrealBloomPass` → `OutputPass`/grade shader) | Bloom strength, exposure, saturation |
+
+### Web Performance & UX Rules
+- **Toggleable Stage Ladder + Presets:** Wire each stage `1..10` to an independent toggle (plus `Flat Low-Poly` vs `Cinematic` quick presets and a compact collapsible drawer keeping `>= 80%` canvas unobstructed).
+- **Mobile-Safe Defaults:** Cap `devicePixelRatio` at `Math.min(dpr, 2)`, lower shadow map/instancing/particle counts on touch screens, and provide a `WebGL context lost` fallback.
+- **No-Blender Boundary:** Use this web ladder for **real-time interactive previews, sliders, and lightweight explainers**; hand off to `ATELIER` (Blender Cycles) only when true path-traced reflections or film-grade volumetric scattering are required.
