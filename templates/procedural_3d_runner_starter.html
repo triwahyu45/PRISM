@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PRISM — Zero-GLB Procedural 3D Corridor Starter</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:#0d1626;font-family:system-ui,sans-serif;color:#f8fafc}
+  .hud{position:fixed;left:16px;bottom:16px;padding:10px 14px;border-radius:12px;background:rgba(9,16,28,.76);border:1px solid rgba(56,189,248,.35);font:600 13px/1.4 ui-monospace,Consolas,monospace;backdrop-filter:blur(6px)}
+  .hud b{color:#ccff00}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js"}}
+</script>
+</head>
+<body>
+<div class="hud">Arrows / A-D to weave · W/S speed · <b><span id="spd">60</span> km/h</b></div>
+<script type="module">
+import * as THREE from "three";
+
+// 1. Renderer + mobile-safe DPR cap + ACESFilmic tone mapping
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+document.body.append(renderer.domElement);
+
+// 2. Scene + matched sky/horizon FogExp2 (hides chunk recycling naturally)
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x132238);
+scene.fog = new THREE.FogExp2(0x132238, 0.016);
+
+const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.2, 180);
+camera.position.set(0, 3.4, 7.2);
+
+// 3. Lightweight 3-piece lighting rig (zero heavy HDR downloads)
+scene.add(new THREE.HemisphereLight(0x9bd7ff, 0x1e293b, 0.95));
+const sun = new THREE.DirectionalLight(0xffe7ba, 2.0);
+sun.position.set(14, 24, 12);
+scene.add(sun);
+
+// 4. Infinite road chunk recycling along -Z
+const CHUNK_LEN = 20, CHUNK_COUNT = 9;
+const roadChunks = [];
+const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e2530, roughness: 0.88 });
+const stripeMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+for (let i = 0; i < CHUNK_COUNT; i++) {
+  const g = new THREE.Group();
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(12, 0.3, CHUNK_LEN), roadMat);
+  deck.position.y = -0.15;
+  g.add(deck);
+  for (const lx of [-2, 2]) {
+    const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 4.5), stripeMat);
+    dash.rotation.x = -Math.PI / 2;
+    dash.position.set(lx, 0.02, 0);
+    g.add(dash);
+  }
+  g.position.z = -i * CHUNK_LEN;
+  scene.add(g);
+  roadChunks.push(g);
+}
+
+// 5. InstancedMesh batching for roadside buildings & streetlamps (1 draw call each!)
+const bldgGeo = new THREE.BoxGeometry(1, 1, 1);
+const bldgMat = new THREE.MeshStandardMaterial({ color: 0x26384d, roughness: 0.72 });
+const bldgCount = 36;
+const buildings = new THREE.InstancedMesh(bldgGeo, bldgMat, bldgCount);
+const dummy = new THREE.Object3D();
+const bldgState = [];
+for (let i = 0; i < bldgCount; i++) {
+  const side = i % 2 === 0 ? -1 : 1;
+  const h = 6 + (i * 7 % 18);
+  const w = 4 + (i * 3 % 5);
+  const z = -Math.floor(i / 2) * 10;
+  bldgState.push({ x: side * (9.5 + w * 0.5), y: h / 2, z, w, h, d: 6 + (i % 3) * 2 });
+  dummy.position.set(bldgState[i].x, bldgState[i].y, z);
+  dummy.scale.set(bldgState[i].w, h, bldgState[i].d);
+  dummy.updateMatrix();
+  buildings.setMatrixAt(i, dummy.matrix);
+}
+scene.add(buildings);
+
+// 6. Simple procedural player bike proxy (zero GLB!)
+const player = new THREE.Group();
+const body = new THREE.Mesh(
+  new THREE.BoxGeometry(0.55, 0.85, 1.9),
+  new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.45, roughness: 0.3 })
+);
+body.position.y = 0.72;
+const tailLight = new THREE.Mesh(
+  new THREE.BoxGeometry(0.42, 0.14, 0.08),
+  new THREE.MeshBasicMaterial({ color: 0xff3b5c })
+);
+tailLight.position.set(0, 0.88, 0.96);
+player.add(body, tailLight);
+scene.add(player);
+
+// 7. Input + fixed-dt clamped chase cam feel (lean + dynamic FOV)
+const keys = new Set();
+addEventListener("keydown", (e) => keys.add(e.key.toLowerCase()));
+addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
+addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+let speed = 26, steerX = 0, last = performance.now();
+const spdEl = document.getElementById("spd");
+renderer.setAnimationLoop((now) => {
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+  const dir = (keys.has("arrowright") || keys.has("d") ? 1 : 0) - (keys.has("arrowleft") || keys.has("a") ? 1 : 0);
+  if (keys.has("arrowup") || keys.has("w")) speed = Math.min(54, speed + 24 * dt);
+  else if (keys.has("arrowdown") || keys.has("s")) speed = Math.max(12, speed - 30 * dt);
+  steerX = THREE.MathUtils.clamp(steerX + dir * 10 * dt, -4.4, 4.4);
+  player.position.x = THREE.MathUtils.lerp(player.position.x, steerX, 10 * dt);
+  const lean = THREE.MathUtils.clamp(-dir * 0.28, -0.32, 0.32);
+  player.rotation.z = THREE.MathUtils.lerp(player.rotation.z, lean, 9 * dt);
+
+  for (const c of roadChunks) {
+    c.position.z += speed * dt;
+    if (c.position.z > CHUNK_LEN) c.position.z -= CHUNK_LEN * CHUNK_COUNT;
+  }
+  for (let i = 0; i < bldgCount; i++) {
+    const b = bldgState[i];
+    b.z += speed * dt;
+    if (b.z > 16) b.z -= (bldgCount / 2) * 10;
+    dummy.position.set(b.x, b.y, b.z);
+    dummy.scale.set(b.w, b.h, b.d);
+    dummy.updateMatrix();
+    buildings.setMatrixAt(i, dummy.matrix);
+  }
+  buildings.instanceMatrix.needsUpdate = true;
+
+  // Dynamic FOV warp & gentle roll follow
+  camera.fov = THREE.MathUtils.lerp(camera.fov, 60 + (speed - 20) * 0.42, 6 * dt);
+  camera.updateProjectionMatrix();
+  camera.position.x = THREE.MathUtils.lerp(camera.position.x, player.position.x * 0.65, 5 * dt);
+  camera.rotation.z = THREE.MathUtils.lerp(camera.rotation.z, lean * 0.16, 5 * dt);
+  camera.lookAt(player.position.x * 0.4, 1.35, -16);
+  spdEl.textContent = String(Math.round(speed * 2.3));
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
