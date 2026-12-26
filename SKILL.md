@@ -30,6 +30,8 @@ Complete frontend craft loop: **Clone reference motion (`reanimate`) → Design 
 
 ## Mandatory Self-Audit & Revise-Before-Delivery Gate
 
+- **Code-First Zero-Limit Visuals (Hard Default):** ALWAYS generate social previews, posters, icons, diagrams, mockups, UI artwork, and visual assets **using local code first** (HTML/CSS/SVG + headless Playwright, Canvas2D, Three.js WebGL, or Blender `bpy`) — zero quota, no HTTP 429 limits, deterministic edits, and single-file Git history. Only invoke external AI image generators when the user explicitly requests generative AI imagery (e.g. photoreal human/anime keyframes).
+
 Before delivering any UI, animation, or diagram:
 1. Capture live rendered screenshots at desktop and mobile (`375x812`) via Chrome DevTools or Playwright, and inspect them visually.
 2. Confirm zero console/network errors, zero layout shift (CLS), and clean SVG/typography alignment; fix and re-check before reporting done.
