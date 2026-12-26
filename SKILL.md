@@ -1,6 +1,6 @@
 ---
 name: prism
-description: "PRIMARY frontend Web Motion, UI Craft, Anti-Slop Image Generation & Interactive 3D Showroom suite (GSAP 3, SVG diagrams, Three.js showrooms, Teardown cutaways, optical image prompting, Karpathy surgical diffs, Playwright/DevTools desktop+mobile QA). Use for interactive web apps/UIs or non-slop image prompts; NOT offline MP4 video rendering (studio/atelier)."
+description: "PRIMARY frontend Web Motion, UI Craft, Anti-Slop Image Generation & Interactive 3D Showroom suite (GSAP 3, SVG diagrams, Three.js showrooms, Teardown cutaways, optical image prompting, Karpathy surgical diffs, Playwright/DevTools desktop+mobile QA). Use when building interactive web apps, UIs, WebGL showrooms/games, or non-slop image prompts. NOT for offline MP4 video rendering (studio/atelier)."
 license: MIT
 compatibility: Node.js, modern browser / Playwright / Chrome DevTools
 ---
@@ -35,7 +35,27 @@ Complete frontend craft loop: **Clone reference motion (`reanimate`) → Design 
 - **Load progressively:** Cache the public shell and versioned assets safely; serve compressed WebP/AVIF via `srcset`/`sizes` matched to viewport and DPR. Lazy-load below-the-fold media; offer click-to-HD or on-demand 3D instead of forcing multi-MB assets upfront.
 - **Never ship a blank preview:** Keep a built-in CSS, SVG, or Canvas 2D fallback visible and useful in offline/WebViews, when a CDN fails, or when WebGL is unavailable or lost.
 - **Unify game inputs:** Support keyboard, touchscreen (multi-touch and swipe), and the Gamepad API through one input layer by default.
+- **Taste Over Default Realism:** Distinctive cohesive art direction and responsive game feel beat generic AI realism — stylized blocks, pixel art, clean cel shading, or bold low-poly are first-class choices.
 - **Require Playwright checks:** Test desktop, mobile, and offline/CDN-blocked fallback. Verify the essential flow works, not just that the shell loads. Use the [low-end and multi-input playbook](references/procedural-3d-browser-game-architecture.md#universal-low-end-caching--multi-input-playbook).
+
+## Quick Workflow
+
+1. Pick one cohesive visual direction & start from a Golden Starter (`showroom_3d_starter.html` or `procedural_3d_runner_starter.html`).
+2. Build progressive, low-end-safe UI/3D with an offline/Canvas 2D fallback and unified keyboard/touch/gamepad inputs.
+3. Run static markup & prompt checks (`ui_audit.py --strict --json`, `img_prompt_lint.py --strict --json`).
+4. Capture and visually inspect Playwright desktop, mobile, and offline/CDN-blocked screenshots before delivery.
+
+## Top Pitfalls
+
+- Optimizing only for a fast dev laptop and shipping blank screens when a CDN fails or WebGL context is lost.
+- Defaulting to muddy generic realism instead of crisp palette restraint, clear silhouettes, and responsive motion.
+- Delivering UI without inspecting real desktop and mobile screenshots (missing overflow, contrast, or overlap bugs).
+- Adding heavy multi-MB upfront textures/GLBs instead of procedural geometry, compressed WebP/AVIF, and click-to-HD loading.
+
+## Example Prompt → Output
+
+- **Prompt:** "Build a responsive Three.js product preview page that still works offline and audit its HTML."
+- **Output:** Single-file app built from `templates/showroom_3d_starter.html` with fallback canvas + `ui_audit.py --strict --json` passing + desktop/mobile/offline screenshots verified.
 
 ## Mandatory Self-Audit & Revise-Before-Delivery Gate
 
