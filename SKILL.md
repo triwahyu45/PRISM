@@ -29,6 +29,14 @@ Complete frontend craft loop: **Clone reference motion (`reanimate`) → Design 
 - **Paradox Live Street Visual & Palettes**: [`references/paradox-street-visual.md`](references/paradox-street-visual.md) *(K-Means HEX/HSL palettes, contrast/saturation targets, 50/50 split & medallion readability rules across 4 moods)*
 ---
 
+## Universal Low-End, Mobile & Multi-Input Law
+
+- **Design for low-end first:** Every site and web game must work on weak laptops, laggy tablets, and budget phones, not just the dev laptop. Treat visual fidelity as an upgrade.
+- **Load progressively:** Cache the public shell and versioned assets safely; serve compressed WebP/AVIF via `srcset`/`sizes` matched to viewport and DPR. Lazy-load below-the-fold media; offer click-to-HD or on-demand 3D instead of forcing multi-MB assets upfront.
+- **Never ship a blank preview:** Keep a built-in CSS, SVG, or Canvas 2D fallback visible and useful in offline/WebViews, when a CDN fails, or when WebGL is unavailable or lost.
+- **Unify game inputs:** Support keyboard, touchscreen (multi-touch and swipe), and the Gamepad API through one input layer by default.
+- **Require Playwright checks:** Test desktop, mobile, and offline/CDN-blocked fallback. Verify the essential flow works, not just that the shell loads. Use the [low-end and multi-input playbook](references/procedural-3d-browser-game-architecture.md#universal-low-end-caching--multi-input-playbook).
+
 ## Mandatory Self-Audit & Revise-Before-Delivery Gate
 
 - **Code-First Zero-Limit Visuals (Hard Default):** ALWAYS generate social previews, posters, icons, diagrams, mockups, UI artwork, and visual assets **using local code first** (HTML/CSS/SVG + headless Playwright, Canvas2D, Three.js WebGL, or Blender `bpy`) — zero quota, no HTTP 429 limits, deterministic edits, and single-file Git history. Only invoke external AI image generators when the user explicitly requests generative AI imagery (e.g. photoreal human/anime keyframes).
