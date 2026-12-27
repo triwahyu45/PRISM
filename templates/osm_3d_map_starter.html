@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>OSM 3D Transit Map Starter</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #e4ded3; color: #1b2230;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      touch-action: none;
+      user-select: none;
+    }
+    #stageWrap { position: fixed; inset: 0; width: 100%; height: 100%; }
+    canvas { display: block; width: 100%; height: 100%; }
+    #fallbackCanvas { position: absolute; inset: 0; z-index: 1; }
+    #glMount { position: absolute; inset: 0; z-index: 2; pointer-events: auto; }
+    .topBar {
+      position: fixed; top: 14px; left: 14px; right: 14px; z-index: 10;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 10px; pointer-events: none;
+    }
+    .titleCard {
+      pointer-events: auto;
+      background: rgba(255, 252, 246, 0.9);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(27, 34, 48, 0.14);
+      border-radius: 12px; padding: 9px 13px;
+      box-shadow: 0 8px 24px rgba(32, 39, 54, 0.1);
+    }
+    .eyebrow {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.09em;
+      text-transform: uppercase; color: #b6532f; margin-bottom: 2px;
+    }
+    h1 { font-size: 15px; line-height: 1.2; font-weight: 700; color: #18202c; }
+    .sub { font-size: 11px; color: #546072; margin-top: 2px; }
+    .modePill {
+      pointer-events: auto;
+      font-size: 11px; font-weight: 600; color: #1d2738;
+      background: rgba(255, 252, 246, 0.9);
+      border: 1px solid rgba(27, 34, 48, 0.14);
+      border-radius: 999px; padding: 6px 11px;
+      box-shadow: 0 6px 18px rgba(32, 39, 54, 0.08);
+      white-space: nowrap;
+    }
+    .poiPin {
+      position: fixed; z-index: 8; pointer-events: none;
+      transform: translate(-50%, -100%);
+      background: #f5b93b; color: #1a1f29;
+      font-size: 11px; font-weight: 800; letter-spacing: 0.01em;
+      padding: 4px 9px; border-radius: 8px;
+      border: 1.5px solid #1a1f29;
+      box-shadow: 0 6px 16px rgba(24, 32, 44, 0.22);
+      transition: opacity 0.25s ease;
+      white-space: nowrap;
+    }
+    .poiPin::after {
+      content: ""; position: absolute; left: 50%; bottom: -6px;
+      transform: translateX(-50%);
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid #1a1f29;
+    }
+    .bottomDock {
+      position: fixed; left: 14px; right: 14px; bottom: 14px; z-index: 10;
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 8px; pointer-events: none;
+    }
+    .hudPanel {
+      pointer-events: auto; display: flex; flex-wrap: wrap; gap: 6px;
+      align-items: center; padding: 7px; border-radius: 12px;
+      background: rgba(24, 31, 44, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 26px rgba(18, 24, 36, 0.24);
+    }
+    .hudPanel button {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f4f6fa; border-radius: 8px; padding: 6px 10px;
+      font-size: 11.5px; font-weight: 600; cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .hudPanel button:hover { background: rgba(255, 255, 255, 0.18); }
+    .hudPanel button.active {
+      background: #f5b93b; border-color: #f5b93b; color: #161d29;
+    }
+    .attrib {
+      pointer-events: auto;
+      background: rgba(24, 31, 44, 0.84);
+      color: #edf1f7; font-size: 10.5px; font-weight: 600;
+      padding: 5px 10px; border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      white-space: nowrap;
+    }
+    @media (max-width: 600px) {
+      .topBar { top: 10px; left: 10px; right: 10px; }
+      .titleCard { padding: 7px 10px; max-width: 72vw; }
+      h1 { font-size: 13.5px; }
+      .sub { font-size: 10px; }
+      .kbHint { display: none; }
+      .modePill { font-size: 10px; padding: 5px 9px; }
+      .bottomDock { left: 10px; right: 10px; bottom: 10px; }
+      .hudPanel { width: 100%; justify-content: center; gap: 4px; padding: 6px; }
+      .hudPanel button { padding: 6px 8px; font-size: 10.5px; }
+      .attrib { font-size: 9.5px; padding: 4px 8px; }
+    }
+  </style>
+  <script type="importmap">
+    { "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body>
+  <main id="stageWrap" aria-label="3D transit corridor map">
+    <canvas id="fallbackCanvas"></canvas>
+    <div id="glMount"></div>
+    <div id="poiPin" class="poiPin">Transit Station</div>
+  </main>
+
+  <header class="topBar">
+    <div class="titleCard">
+      <div class="eyebrow">OSM Procedural District</div>
+      <h1>Transit Corridor 3D Map</h1>
+      <div class="sub">Drag to orbit · Scroll/pinch to zoom<span class="kbHint"> · Keys 1–4, Space, R</span></div>
+    </div>
+    <div id="modeBadge" class="modePill">2D Preview</div>
+  </header>
+
+  <footer class="bottomDock">
+    <nav class="hudPanel" aria-label="Build reveal stages">
+      <button data-stage="1">1 Wireframe</button>
+      <button data-stage="2">2 Massing</button>
+      <button data-stage="3">3 Transit</button>
+      <button data-stage="4" class="active">4 Full Lit</button>
+      <button id="playBtn" type="button">Pause</button>
+      <button id="resetBtn" type="button">Reset</button>
+    </nav>
+    <div class="attrib">&copy; OpenStreetMap contributors</div>
+  </footer>
+
+  <script>
+    (function () {
+      var stage = 4;
+      var playing = true;
+      var simTime = 0;
+      var activeEngine = "2d";
+      var stageButtons = Array.prototype.slice.call(document.querySelectorAll("[data-stage]"));
+      var playBtn = document.getElementById("playBtn");
+      var resetBtn = document.getElementById("resetBtn");
+      var modeBadge = document.getElementById("modeBadge");
+      var poiPin = document.getElementById("poiPin");
+      var fallbackCanvas = document.getElementById("fallbackCanvas");
+      var fctx = fallbackCanvas.getContext("2d");
+      var hooks = { onStage: null, onReset: null };
+
+      // Deterministic PRNG so layout stays identical across reloads and engines
+      var seed = 20261227;
+      function rand() {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      }
+
+      // Generate sample district footprints (local meters, Y-up)
+      function buildDistrictData() {
+        var buildings = [];
+        var trees = [];
+        var x, z, side, dist, w, d, h, kind, roof, i, laneOffset;
+
+        // Commercial strip flanking main avenue (x = -16) and rail corridor (x = 4..18)
+        for (z = -125; z <= 125; z += 14) {
+          // West avenue front (commercial flat roof)
+          w = 7.5 + rand() * 3.8;
+          d = 8.0 + rand() * 4.2;
+          h = 8.5 + rand() * 8.0;
+          buildings.push({ x: -29 - rand() * 1.6, z: z + (rand() - 0.5) * 1.5, w: w, d: d, h: h, kind: "comm", roof: "flat", tint: rand() });
+          // East transit front (mixed shophouses)
+          if (Math.abs(z) > 22) {
+            w = 7.0 + rand() * 3.0;
+            d = 7.5 + rand() * 3.5;
+            h = 7.0 + rand() * 5.8;
+            buildings.push({ x: 29 + rand() * 2.5, z: z + (rand() - 0.5) * 2.0, w: w, d: d, h: h, kind: "comm", roof: rand() > 0.45 ? "flat" : "hip", tint: rand() });
+          }
+        }
+
+        // Dense residential blocks on both flanks (terracotta pitched hip roofs)
+        for (side = -1; side <= 1; side += 2) {
+          var startX = side < 0 ? -44 : 44;
+          for (i = 0; i < 6; i++) {
+            for (z = -132; z <= 132; z += 11.5) {
+              if (rand() < 0.14) continue;
+              dist = i * 11.8;
+              x = startX + side * (dist + (rand() - 0.5) * 1.8);
+              var rz = z + (rand() - 0.5) * 2.4;
+              // Leave small alley spacing
+              w = 5.4 + rand() * 3.2;
+              d = 5.8 + rand() * 3.4;
+              h = 4.2 + rand() * 3.8;
+              roof = rand() > 0.16 ? "hip" : "flat";
+              kind = "house";
+              buildings.push({ x: x, z: rz, w: w, d: d, h: h, kind: kind, roof: roof, tint: rand() });
+            }
+          }
+        }
+
+        // Street trees lining the avenue, station plaza, and alleys
+        for (z = -120; z <= 120; z += 14) {
+          trees.push({ x: -21.8, z: z + 4, s: 0.9 + rand() * 0.45 });
+          trees.push({ x: -7.8, z: z + 1, s: 0.85 + rand() * 0.5 });
+          if (Math.abs(z) > 36) {
+            trees.push({ x: 22.8, z: z - 2, s: 0.85 + rand() * 0.5 });
+          }
+        }
+        for (i = 0; i < 42; i++) {
+          laneOffset = rand() > 0.5 ? 1 : -1;
+          trees.push({
+            x: laneOffset * (41 + rand() * 68),
+            z: (rand() - 0.5) * 240,
+            s: 0.78 + rand() * 0.55
+          });
+        }
+
+        return { buildings: buildings, trees: trees };
+      }
+
+      var DISTRICT = buildDistrictData();
+
+      // Shared orbit state for the synchronous Canvas 2D fallback
+      var fbYaw = 0.24;
+      var fbZoom = 1.0;
+      var fbDrag = false;
+      var fbLastX = 0;
+
+      function setStage(next) {
+        stage = Math.max(1, Math.min(4, next));
+        stageButtons.forEach(function (btn) {
+          var v = parseInt(btn.getAttribute("data-stage"), 10);
+          btn.classList.toggle("active", v === stage);
+        });
+        if (hooks.onStage) hooks.onStage(stage);
+      }
+
+      stageButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setStage(parseInt(btn.getAttribute("data-stage"), 10));
+        });
+      });
+
+      playBtn.addEventListener("click", function () {
+        playing = !playing;
+        playBtn.textContent = playing ? "Pause" : "Play";
+      });
+
+      resetBtn.addEventListener("click", function () {
+        fbYaw = 0.24;
+        fbZoom = 1.0;
+        if (hooks.onReset) hooks.onReset();
+      });
+
+      window.addEventListener("keydown", function (e) {
+        if (e.key === "1" || e.key === "2" || e.key === "3" || e.key === "4") {
+          setStage(parseInt(e.key, 10));
+        } else if (e.key === " ") {
+          e.preventDefault();
+          playing = !playing;
+          playBtn.textContent = playing ? "Pause" : "Play";
+        } else if (e.key === "r" || e.key === "R") {
+          fbYaw = 0.24;
+          fbZoom = 1.0;
+          if (hooks.onReset) hooks.onReset();
+        }
+      });
+
+      // Fallback pointer controls (active only when 2D fallback is visible)
+      fallbackCanvas.addEventListener("pointerdown", function (e) {
+        if (activeEngine !== "2d") return;
+        fbDrag = true;
+        fbLastX = e.clientX;
+      });
+      window.addEventListener("pointermove", function (e) {
+        if (!fbDrag || activeEngine !== "2d") return;
+        fbYaw += (e.clientX - fbLastX) * 0.005;
+        fbLastX = e.clientX;
+      });
+      window.addEventListener("pointerup", function () { fbDrag = false; });
+      fallbackCanvas.addEventListener("wheel", function (e) {
+        if (activeEngine !== "2d") return;
+        fbZoom = Math.max(0.65, Math.min(1.65, fbZoom - e.deltaY * 0.0008));
+      }, { passive: true });
+
+      function resizeFallback() {
+        var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        var w = window.innerWidth;
+        var h = window.innerHeight;
+        fallbackCanvas.width = Math.max(1, Math.floor(w * dpr));
+        fallbackCanvas.height = Math.max(1, Math.floor(h * dpr));
+        fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resizeFallback();
+      window.addEventListener("resize", resizeFallback);
+
+      function drawFallbackFrame(t) {
+        var w = window.innerWidth;
+        var h = window.innerHeight;
+        var isLit = stage >= 4;
+        var isTransit = stage >= 3;
+        var isMass = stage >= 2;
+        var skyGrad = fctx.createLinearGradient(0, 0, 0, h);
+        if (isLit) {
+          skyGrad.addColorStop(0, "#d7e2ec");
+          skyGrad.addColorStop(0.55, "#ede4d6");
+          skyGrad.addColorStop(1, "#cfd3c4");
+        } else {
+          skyGrad.addColorStop(0, "#e9edf5");
+          skyGrad.addColorStop(1, "#d9e0ee");
+        }
+        fctx.fillStyle = skyGrad;
+        fctx.fillRect(0, 0, w, h);
+
+        var scale = Math.min(w, h) / 145 * fbZoom;
+        var cx = w * 0.5;
+        var cy = h * 0.56;
+        var cosY = Math.cos(fbYaw);
+        var sinY = Math.sin(fbYaw);
+
+        function proj(x, y, z) {
+          var rx = x * cosY - z * sinY;
+          var rz = x * sinY + z * cosY;
+          return [cx + rx * scale, cy + rz * scale * 0.48 - y * scale * 0.92, rz];
+        }
+
+        function drawPoly(pts, fill, stroke, lw) {
+          fctx.beginPath();
+          fctx.moveTo(pts[0][0], pts[0][1]);
+          for (var i = 1; i < pts.length; i++) fctx.lineTo(pts[i][0], pts[i][1]);
+          fctx.closePath();
+          if (fill) { fctx.fillStyle = fill; fctx.fill(); }
+          if (stroke) { fctx.strokeStyle = stroke; fctx.lineWidth = lw || 1; fctx.stroke(); }
+        }
+
+        // Ground corridors
+        if (isTransit) {
+          drawPoly([proj(-20.5, 0, -140), proj(-9.5, 0, -140), proj(-9.5, 0, 140), proj(-20.5, 0, 140)], "#4b5059", null);
+          drawPoly([proj(2.0, 0, -140), proj(20.0, 0, -140), proj(20.0, 0, 140), proj(2.0, 0, 140)], "#9b9387", null);
+          for (var m = -125; m < 125; m += 10) {
+            var p1 = proj(-15, 0.08, m);
+            var p2 = proj(-15, 0.08, m + 5);
+            fctx.strokeStyle = "#f2efe4";
+            fctx.lineWidth = Math.max(1.2, scale * 0.28);
+            fctx.beginPath();
+            fctx.moveTo(p1[0], p1[1]);
+            fctx.lineTo(p2[0], p2[1]);
+            fctx.stroke();
+          }
+          // Twin tracks
+          [7.5, 14.5].forEach(function (tx) {
+            [-0.6, 0.6].forEach(function (o) {
+              var r1 = proj(tx + o, 0.12, -135);
+              var r2 = proj(tx + o, 0.12, 135);
+              fctx.strokeStyle = "#5c626d";
+              fctx.lineWidth = Math.max(1, scale * 0.16);
+              fctx.beginPath();
+              fctx.moveTo(r1[0], r1[1]);
+              fctx.lineTo(r2[0], r2[1]);
+              fctx.stroke();
+            });
+          });
+          // Moving commuter trains
+          var trZ1 = ((t * 18) % 220) - 110;
+          var trZ2 = 110 - ((t * 15 + 60) % 220);
+          [[7.5, trZ1], [14.5, trZ2]].forEach(function (tr) {
+            for (var c = 0; c < 3; c++) {
+              var cz = tr[1] - c * 11;
+              var bp = [proj(tr[0] - 1.3, 2.2, cz - 4.8), proj(tr[0] + 1.3, 2.2, cz - 4.8), proj(tr[0] + 1.3, 2.2, cz + 4.8), proj(tr[0] - 1.3, 2.2, cz + 4.8)];
+              drawPoly(bp, "#ebeef2", "#b9332c", 1.2);
+            }
+          });
+          // Moving cars
+          for (var k = 0; k < 6; k++) {
+            var carZ = ((t * 22 + k * 42) % 240) - 120;
+            var carX = k % 2 === 0 ? -17.5 : -12.5;
+            var carColor = k % 3 === 0 ? "#e8b339" : (k % 2 === 0 ? "#c84b3e" : "#2f5f8f");
+            drawPoly([proj(carX - 0.9, 1.3, carZ - 2), proj(carX + 0.9, 1.3, carZ - 2), proj(carX + 0.9, 1.3, carZ + 2), proj(carX - 0.9, 1.3, carZ + 2)], carColor, "#1f2430", 0.8);
+          }
+        }
+
+        // Depth-sorted buildings
+        var sorted = DISTRICT.buildings.slice().sort(function (a, b) {
+          var pa = a.x * sinY + a.z * cosY;
+          var pb = b.x * sinY + b.z * cosY;
+          return pa - pb;
+        });
+
+        sorted.forEach(function (b) {
+          var hw = b.w * 0.5;
+          var hd = b.d * 0.5;
+          var bh = isMass ? b.h : 0.25;
+          var base = [proj(b.x - hw, 0, b.z - hd), proj(b.x + hw, 0, b.z - hd), proj(b.x + hw, 0, b.z + hd), proj(b.x - hw, 0, b.z + hd)];
+          if (!isMass) {
+            drawPoly(base, "rgba(198,210,238,0.62)", "#46558f", 0.9);
+            return;
+          }
+          var top = [proj(b.x - hw, bh, b.z - hd), proj(b.x + hw, bh, b.z - hd), proj(b.x + hw, bh, b.z + hd), proj(b.x - hw, bh, b.z + hd)];
+          var wallFront = isLit ? (b.kind === "comm" ? "#e4ddd0" : "#f0e7d8") : "#dce3f2";
+          var wallSide = isLit ? (b.kind === "comm" ? "#cbc2b2" : "#d8ccb8") : "#c5cee6";
+          var roofColor = isLit ? (b.roof === "hip" ? (b.tint > 0.5 ? "#b95d3e" : "#a95035") : "#d4cdc0") : "#edf1fa";
+          drawPoly([base[3], base[2], top[2], top[3]], wallFront, isLit ? "#9d9281" : "#6b79ad", 0.6);
+          drawPoly([base[2], base[1], top[1], top[2]], wallSide, isLit ? "#948877" : "#6372a3", 0.6);
+          drawPoly(top, roofColor, isLit ? "#7c3f2b" : "#516199", 0.65);
+        });
+
+        // Station canopies
+        if (isTransit) {
+          [4.2, 17.8].forEach(function (px) {
+            drawPoly([proj(px - 2.3, 5.2, -32), proj(px + 2.3, 5.2, -32), proj(px + 2.3, 5.2, 32), proj(px - 2.3, 5.2, 32)], isLit ? "#eef1f4" : "#cfd9ef", "#626f82", 1);
+          });
+        }
+
+        // Trees
+        if (isLit) {
+          DISTRICT.trees.forEach(function (tr) {
+            var p = proj(tr.x, 3.2 * tr.s, tr.z);
+            fctx.beginPath();
+            fctx.fillStyle = "#5f7d42";
+            fctx.arc(p[0], p[1], Math.max(2, scale * 1.45 * tr.s), 0, Math.PI * 2);
+            fctx.fill();
+          });
+        }
+
+        // Update POI pin screen anchor
+        var pinPt = proj(11, 10.5, 0);
+        poiPin.style.left = pinPt[0] + "px";
+        poiPin.style.top = pinPt[1] + "px";
+        poiPin.style.opacity = isTransit ? "1" : "0";
+      }
+
+      // Start fallback animation loop immediately (0ms blank screen!)
+      var lastTs = performance.now();
+      function fallbackLoop(now) {
+        var dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+        if (playing) simTime += dt;
+        if (activeEngine === "2d") {
+          drawFallbackFrame(simTime);
+        }
+        requestAnimationFrame(fallbackLoop);
+      }
+      requestAnimationFrame(fallbackLoop);
+
+      // Expose shared state for Three.js progressive upgrade module
+      window.__OSM_MAP_SHARED__ = {
+        DISTRICT: DISTRICT,
+        getState: function () { return { stage: stage, playing: playing, simTime: simTime }; },
+        setActiveEngine: function (name, label) {
+          activeEngine = name;
+          modeBadge.textContent = label;
+          fallbackCanvas.style.opacity = name === "webgl" ? "0" : "1";
+          fallbackCanvas.style.pointerEvents = name === "webgl" ? "none" : "auto";
+        },
+        setHooks: function (h) { hooks = h; },
+        setPoiScreen: function (x, y, visible) {
+          poiPin.style.left = x + "px";
+          poiPin.style.top = y + "px";
+          poiPin.style.opacity = visible ? "1" : "0";
+        }
+      };
+    })();
+  </script>
+
+  <script type="module">
+    var shared = window.__OSM_MAP_SHARED__;
+    var loadAborted = false;
+    var timer = setTimeout(function () {
+      loadAborted = true;
+    }, 2200);
+
+    async function bootWebGL() {
+      var THREE, OrbitControls;
+      try {
+        var results = await Promise.all([
+          import("three"),
+          import("three/addons/controls/OrbitControls.js")
+        ]);
+        clearTimeout(timer);
+        if (loadAborted) return;
+        THREE = results[0];
+        OrbitControls = results[1].OrbitControls;
+      } catch (err) {
+        clearTimeout(timer);
+        return;
+      }
+
+      var mount = document.getElementById("glMount");
+      var renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+      } catch (err) {
+        return;
+      }
+
+      var dprCap = window.innerWidth <= 640 ? 1.0 : 1.5;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.04;
+      mount.appendChild(renderer.domElement);
+
+      renderer.domElement.addEventListener("webglcontextlost", function (e) {
+        e.preventDefault();
+        shared.setActiveEngine("2d", "2D Fallback");
+      });
+
+      var scene = new THREE.Scene();
+      scene.background = new THREE.Color("#dfe4ec");
+      scene.fog = new THREE.FogExp2("#e4ddd0", 0.0052);
+
+      var defaultPos = new THREE.Vector3(24, 52, 108);
+      var defaultTarget = new THREE.Vector3(-4, 0, -4);
+      var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.5, 520);
+      camera.position.copy(defaultPos);
+
+      var controls = new OrbitControls(camera, renderer.domElement);
+      controls.target.copy(defaultTarget);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.07;
+      controls.minDistance = 24;
+      controls.maxDistance = 190;
+      controls.maxPolarAngle = Math.PI * 0.46;
+      controls.update();
+
+      // Golden-hour sunlit sky + cool fill hemisphere
+      var hemi = new THREE.HemisphereLight("#c9dff5", "#9f947f", 0.95);
+      scene.add(hemi);
+      var sun = new THREE.DirectionalLight("#fff1d6", 2.05);
+      sun.position.set(72, 86, 54);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(window.innerWidth <= 640 ? 1024 : 2048, window.innerWidth <= 640 ? 1024 : 2048);
+      sun.shadow.camera.left = -95;
+      sun.shadow.camera.right = 95;
+      sun.shadow.camera.top = 120;
+      sun.shadow.camera.bottom = -120;
+      sun.shadow.camera.near = 10;
+      sun.shadow.camera.far = 260;
+      sun.shadow.bias = -0.0005;
+      scene.add(sun);
+
+      // Procedural window-grid facade canvas texture
+      function makeFacadeTex(isComm) {
+        var cv = document.createElement("canvas");
+        cv.width = 64;
+        cv.height = 64;
+        var ctx = cv.getContext("2d");
+        ctx.fillStyle = isComm ? "#e5ddd0" : "#efe6d6";
+        ctx.fillRect(0, 0, 64, 64);
+        ctx.fillStyle = isComm ? "#4d5969" : "#4b5563";
+        var cols = isComm ? 4 : 3;
+        var rows = isComm ? 4 : 2;
+        var cw = 64 / cols;
+        var ch = 64 / rows;
+        var r, c;
+        for (r = 0; r < rows; r++) {
+          for (c = 0; c < cols; c++) {
+            ctx.fillRect(c * cw + 4, r * ch + 5, cw - 8, ch - 11);
+          }
+        }
+        var tex = new THREE.CanvasTexture(cv);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        return tex;
+      }
+
+      function makeRoadTex() {
+        var cv = document.createElement("canvas");
+        cv.width = 128;
+        cv.height = 256;
+        var ctx = cv.getContext("2d");
+        ctx.fillStyle = "#484d55";
+        ctx.fillRect(0, 0, 128, 256);
+        ctx.fillStyle = "#d9d6cc";
+        ctx.fillRect(4, 0, 3, 256);
+        ctx.fillRect(121, 0, 3, 256);
+        ctx.fillStyle = "#ece7d9";
+        for (var y = 0; y < 256; y += 32) {
+          ctx.fillRect(62, y, 4, 18);
+          ctx.fillRect(32, y + 8, 2, 12);
+          ctx.fillRect(94, y + 8, 2, 12);
+        }
+        var tex = new THREE.CanvasTexture(cv);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.wrapS = THREE.ClampToEdgeWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(1, 14);
+        return tex;
+      }
+
+      var commFacadeTex = makeFacadeTex(true);
+      var houseFacadeTex = makeFacadeTex(false);
+
+      // Ground plane (y = 0)
+      var groundMat = new THREE.MeshStandardMaterial({ color: "#b9bf9f", roughness: 0.96 });
+      var ground = new THREE.Mesh(new THREE.PlaneGeometry(520, 520), groundMat);
+      ground.rotation.x = -Math.PI / 2;
+      ground.receiveShadow = true;
+      scene.add(ground);
+
+      // Layers separated explicitly on Y axis (zero z-fighting)
+      var transitGroup = new THREE.Group();
+      scene.add(transitGroup);
+
+      // Railway ballast (y = 0.04)
+      var ballast = new THREE.Mesh(
+        new THREE.BoxGeometry(19, 0.08, 300),
+        new THREE.MeshStandardMaterial({ color: "#9c9488", roughness: 0.98 })
+      );
+      ballast.position.set(11, 0.04, 0);
+      ballast.receiveShadow = true;
+      transitGroup.add(ballast);
+
+      // Main arterial road corridor (y = 0.06)
+      var road = new THREE.Mesh(
+        new THREE.PlaneGeometry(12.2, 300),
+        new THREE.MeshStandardMaterial({ map: makeRoadTex(), roughness: 0.88 })
+      );
+      road.rotation.x = -Math.PI / 2;
+      road.position.set(-15, 0.06, 0);
+      road.receiveShadow = true;
+      transitGroup.add(road);
+
+      // Instanced sleepers (y = 0.09) + twin steel rails (y = 0.12)
+      var sleeperMat = new THREE.MeshStandardMaterial({ color: "#554a41", roughness: 0.95 });
+      var sleeperGeo = new THREE.BoxGeometry(2.15, 0.09, 0.3);
+      var sleeperCount = 2 * 180;
+      var sleepers = new THREE.InstancedMesh(sleeperGeo, sleeperMat, sleeperCount);
+      sleepers.frustumCulled = false;
+      var dummy = new THREE.Object3D();
+      var idx = 0;
+      var railXs = [7.4, 14.6];
+      var sIdx;
+      for (var r = 0; r < railXs.length; r++) {
+        for (sIdx = 0; sIdx < 180; sIdx++) {
+          dummy.position.set(railXs[r], 0.11, -135 + sIdx * 1.5);
+          dummy.rotation.set(0, 0, 0);
+          dummy.scale.set(1, 1, 1);
+          dummy.updateMatrix();
+          sleepers.setMatrixAt(idx++, dummy.matrix);
+        }
+      }
+      sleepers.instanceMatrix.needsUpdate = true;
+      transitGroup.add(sleepers);
+
+      var railMat = new THREE.MeshStandardMaterial({ color: "#68707e", metalness: 0.72, roughness: 0.34 });
+      railXs.forEach(function (rx) {
+        [-0.56, 0.56].forEach(function (off) {
+          var rail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 300), railMat);
+          rail.position.set(rx + off, 0.17, 0);
+          transitGroup.add(rail);
+        });
+      });
+
+      // Raised station platforms & corrugated canopies (clear of 2.6m train gauge)
+      var platMat = new THREE.MeshStandardMaterial({ color: "#dedad0", roughness: 0.9 });
+      var canopyMat = new THREE.MeshStandardMaterial({ color: "#eceff3", roughness: 0.55, metalness: 0.15 });
+      var pillarMat = new THREE.MeshStandardMaterial({ color: "#3d4552", roughness: 0.65, metalness: 0.35 });
+      [3.2, 18.8].forEach(function (px) {
+        var plat = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.95, 70), platMat);
+        plat.position.set(px, 0.475, 0);
+        plat.castShadow = true;
+        plat.receiveShadow = true;
+        transitGroup.add(plat);
+
+        var canopyL = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.18, 68), canopyMat);
+        canopyL.position.set(px - 0.95, 5.2, 0);
+        canopyL.rotation.z = 0.2;
+        canopyL.castShadow = true;
+        transitGroup.add(canopyL);
+
+        var canopyR = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.18, 68), canopyMat);
+        canopyR.position.set(px + 0.95, 5.2, 0);
+        canopyR.rotation.z = -0.2;
+        canopyR.castShadow = true;
+        transitGroup.add(canopyR);
+
+        for (var pz = -28; pz <= 28; pz += 11.2) {
+          var pillar = new THREE.Mesh(new THREE.BoxGeometry(0.26, 4.4, 0.26), pillarMat);
+          pillar.position.set(px, 2.9, pz);
+          pillar.castShadow = true;
+          transitGroup.add(pillar);
+        }
+      });
+
+      // Commuter trains (two opposing sets)
+      function makeTrain() {
+        var grp = new THREE.Group();
+        var bodyMat = new THREE.MeshStandardMaterial({ color: "#edf0f4", roughness: 0.42, metalness: 0.15 });
+        var stripeMat = new THREE.MeshStandardMaterial({ color: "#c2352c", roughness: 0.48 });
+        var glassMat = new THREE.MeshStandardMaterial({ color: "#273140", roughness: 0.22, metalness: 0.6 });
+        for (var c = 0; c < 4; c++) {
+          var car = new THREE.Group();
+          var body = new THREE.Mesh(new THREE.BoxGeometry(2.55, 2.85, 11.4), bodyMat);
+          body.position.y = 1.85;
+          body.castShadow = true;
+          car.add(body);
+          var stripe = new THREE.Mesh(new THREE.BoxGeometry(2.62, 0.42, 11.45), stripeMat);
+          stripe.position.y = 1.5;
+          car.add(stripe);
+          var band = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.68, 10.6), glassMat);
+          band.position.y = 2.38;
+          car.add(band);
+          car.position.z = -c * 12.1;
+          grp.add(car);
+        }
+        return grp;
+      }
+
+      var trainNorth = makeTrain();
+      trainNorth.position.x = 7.4;
+      transitGroup.add(trainNorth);
+
+      var trainSouth = makeTrain();
+      trainSouth.position.x = 14.6;
+      trainSouth.rotation.y = Math.PI;
+      transitGroup.add(trainSouth);
+
+      // Instanced road traffic
+      var carCount = 16;
+      var carGeo = new THREE.BoxGeometry(1.75, 1.35, 3.85);
+      var carMat = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.48, metalness: 0.2 });
+      var cars = new THREE.InstancedMesh(carGeo, carMat, carCount);
+      cars.castShadow = true;
+      var carPalette = ["#d44a3a", "#e8b339", "#375a8c", "#f0efe9", "#4f5662", "#4c8a66"];
+      var carMeta = [];
+      for (var ci = 0; ci < carCount; ci++) {
+        var dir = ci % 2 === 0 ? 1 : -1;
+        var laneX = dir > 0 ? -17.9 : -12.1;
+        carMeta.push({ x: laneX, dir: dir, offset: ci * 18.5, speed: 12 + (ci % 4) * 3.1 });
+        cars.setColorAt(ci, new THREE.Color(carPalette[ci % carPalette.length]));
+      }
+      if (cars.instanceColor) cars.instanceColor.needsUpdate = true;
+      transitGroup.add(cars);
+
+      // Buildings: wireframe outlines + extruded wall meshes + terracotta hip roofs
+      var buildings = shared.DISTRICT.buildings;
+      var bCount = buildings.length;
+      var wfGroup = new THREE.Group();
+      scene.add(wfGroup);
+      // Blueprint corridor guides so Stage 1 immediately reads as a transit map
+      var wfRoad = new THREE.Mesh(new THREE.PlaneGeometry(12.2, 300), new THREE.MeshBasicMaterial({ color: "#cfd8ea", transparent: true, opacity: 0.5 }));
+      wfRoad.rotation.x = -Math.PI / 2;
+      wfRoad.position.set(-15, 0.03, 0);
+      wfGroup.add(wfRoad);
+      var wfRailCorridor = new THREE.Mesh(new THREE.PlaneGeometry(19, 300), new THREE.MeshBasicMaterial({ color: "#b6e0db", transparent: true, opacity: 0.55 }));
+      wfRailCorridor.rotation.x = -Math.PI / 2;
+      wfRailCorridor.position.set(11, 0.03, 0);
+      wfGroup.add(wfRailCorridor);
+
+      var massMat = new THREE.MeshStandardMaterial({ color: "#dde3f2", roughness: 0.9 });
+      var litCommMat = new THREE.MeshStandardMaterial({ map: commFacadeTex, roughness: 0.85 });
+      var litHouseMat = new THREE.MeshStandardMaterial({ map: houseFacadeTex, roughness: 0.88 });
+      var hipRoofMat = new THREE.MeshStandardMaterial({ color: "#b6573b", roughness: 0.86 });
+      var flatRoofMat = new THREE.MeshStandardMaterial({ color: "#d5cec1", roughness: 0.92 });
+      var wfLineMat = new THREE.LineBasicMaterial({ color: "#44548f", transparent: true, opacity: 0.72 });
+      var wfFillMat = new THREE.MeshBasicMaterial({ color: "#ced9f4", transparent: true, opacity: 0.65 });
+
+      var boxGeo = new THREE.BoxGeometry(1, 1, 1);
+      var coneGeo = new THREE.ConeGeometry(0.72, 1, 4);
+      coneGeo.rotateY(Math.PI / 4);
+
+      var wallMeshes = [];
+      var roofMeshes = [];
+      var targetScaleY = 1;
+      var currentScaleY = 1;
+
+      buildings.forEach(function (b) {
+        // 2D blueprint footprint
+        var fp = new THREE.Mesh(new THREE.PlaneGeometry(b.w, b.d), wfFillMat);
+        fp.rotation.x = -Math.PI / 2;
+        fp.position.set(b.x, 0.05, b.z);
+        wfGroup.add(fp);
+
+        var edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(b.w, 0.02, b.d));
+        var line = new THREE.LineSegments(edges, wfLineMat);
+        line.position.set(b.x, 0.07, b.z);
+        wfGroup.add(line);
+
+        var wMesh = new THREE.Mesh(boxGeo, b.kind === "comm" ? litCommMat : litHouseMat);
+        wMesh.position.set(b.x, b.h * 0.5, b.z);
+        wMesh.scale.set(b.w, b.h, b.d);
+        wMesh.castShadow = true;
+        wMesh.receiveShadow = true;
+        wMesh.userData = { h: b.h, kind: b.kind };
+        scene.add(wMesh);
+        wallMeshes.push(wMesh);
+
+        var rMesh;
+        if (b.roof === "hip") {
+          rMesh = new THREE.Mesh(coneGeo, hipRoofMat);
+          rMesh.scale.set(b.w * 1.07, Math.min(2.6, b.h * 0.42), b.d * 1.07);
+          rMesh.position.set(b.x, b.h + Math.min(2.6, b.h * 0.42) * 0.5, b.z);
+        } else {
+          rMesh = new THREE.Mesh(boxGeo, flatRoofMat);
+          rMesh.scale.set(b.w * 1.02, 0.42, b.d * 1.02);
+          rMesh.position.set(b.x, b.h + 0.21, b.z);
+        }
+        rMesh.castShadow = true;
+        rMesh.receiveShadow = true;
+        rMesh.userData = { baseY: b.h, roofH: rMesh.scale.y };
+        scene.add(rMesh);
+        roofMeshes.push(rMesh);
+      });
+
+      // Instanced trees
+      var trees = shared.DISTRICT.trees;
+      var treeGroup = new THREE.Group();
+      var trunkMesh = new THREE.InstancedMesh(
+        new THREE.CylinderGeometry(0.18, 0.28, 2.2, 6),
+        new THREE.MeshStandardMaterial({ color: "#6d5742", roughness: 0.96 }),
+        trees.length
+      );
+      var crownMesh = new THREE.InstancedMesh(
+        new THREE.DodecahedronGeometry(1.75, 0),
+        new THREE.MeshStandardMaterial({ color: "#5f7e43", roughness: 0.9 }),
+        trees.length
+      );
+      crownMesh.castShadow = true;
+      trees.forEach(function (tr, i) {
+        dummy.position.set(tr.x, 1.1 * tr.s, tr.z);
+        dummy.scale.set(tr.s, tr.s, tr.s);
+        dummy.rotation.set(0, i * 0.7, 0);
+        dummy.updateMatrix();
+        trunkMesh.setMatrixAt(i, dummy.matrix);
+        dummy.position.set(tr.x, 3.0 * tr.s, tr.z);
+        dummy.scale.set(tr.s * 1.1, tr.s * 0.92, tr.s * 1.1);
+        dummy.updateMatrix();
+        crownMesh.setMatrixAt(i, dummy.matrix);
+      });
+      treeGroup.add(trunkMesh);
+      treeGroup.add(crownMesh);
+      scene.add(treeGroup);
+
+      function applyStageVisuals(s) {
+        targetScaleY = s >= 2 ? 1.0 : 0.001;
+        wfGroup.visible = s === 1;
+        transitGroup.visible = s >= 3;
+        treeGroup.visible = s >= 4;
+        var lit = s >= 4;
+        scene.background.set(lit ? "#dfd8cb" : "#e7ebf3");
+        scene.fog.color.set(lit ? "#dfd8cb" : "#e7ebf3");
+        scene.fog.density = lit ? 0.0052 : 0.0028;
+        groundMat.color.set(lit ? "#b9bf9f" : "#eef2fa");
+        sun.intensity = lit ? 2.05 : 0.9;
+        hemi.intensity = lit ? 0.95 : 1.15;
+        wallMeshes.forEach(function (m) {
+          m.visible = s >= 2;
+          m.material = lit ? (m.userData.kind === "comm" ? litCommMat : litHouseMat) : massMat;
+        });
+        roofMeshes.forEach(function (r) {
+          r.visible = s >= 4;
+        });
+      }
+
+      shared.setHooks({
+        onStage: applyStageVisuals,
+        onReset: function () {
+          camera.position.copy(defaultPos);
+          controls.target.copy(defaultTarget);
+          controls.update();
+        }
+      });
+
+      applyStageVisuals(shared.getState().stage);
+      shared.setActiveEngine("webgl", "WebGL 3D");
+
+      window.addEventListener("resize", function () {
+        var w = window.innerWidth;
+        var h = window.innerHeight;
+        var nextDpr = w <= 640 ? 1.0 : 1.5;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, nextDpr));
+        renderer.setSize(w, h);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      });
+
+      var poiAnchor = new THREE.Vector3(11, 9.2, 0);
+      var projVec = new THREE.Vector3();
+
+      function renderLoop() {
+        var st = shared.getState();
+        // Smooth extrusion easing between Stage 1 and Stage 2+
+        currentScaleY += (targetScaleY - currentScaleY) * 0.14;
+        if (st.stage >= 2) {
+          for (var i = 0; i < wallMeshes.length; i++) {
+            var wm = wallMeshes[i];
+            var hh = wm.userData.h * currentScaleY;
+            wm.scale.y = Math.max(0.05, hh);
+            wm.position.y = wm.scale.y * 0.5;
+          }
+        }
+
+        // Living trains & traffic
+        if (st.stage >= 3) {
+          trainNorth.position.z = ((st.simTime * 19) % 270) - 135;
+          trainSouth.position.z = 135 - ((st.simTime * 16 + 70) % 270);
+          for (var ci = 0; ci < carCount; ci++) {
+            var cm = carMeta[ci];
+            var cz = ((st.simTime * cm.speed + cm.offset) % 280) - 140;
+            if (cm.dir < 0) cz = -cz;
+            dummy.position.set(cm.x, 0.72, cz);
+            dummy.rotation.set(0, 0, 0);
+            dummy.scale.set(1, 1, 1);
+            dummy.updateMatrix();
+            cars.setMatrixAt(ci, dummy.matrix);
+          }
+          cars.instanceMatrix.needsUpdate = true;
+        }
+
+        controls.update();
+        renderer.render(scene, camera);
+
+        // Project POI pin into screen space
+        projVec.copy(poiAnchor).project(camera);
+        var visible = st.stage >= 3 && projVec.z < 1 && projVec.z > -1;
+        shared.setPoiScreen(
+          (projVec.x * 0.5 + 0.5) * window.innerWidth,
+          (-projVec.y * 0.5 + 0.5) * window.innerHeight,
+          visible
+        );
+
+        requestAnimationFrame(renderLoop);
+      }
+      requestAnimationFrame(renderLoop);
+    }
+
+    bootWebGL();
+  </script>
+</body>
+</html>
