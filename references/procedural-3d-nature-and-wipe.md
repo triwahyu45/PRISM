@@ -52,3 +52,15 @@ Complementary checklist for **interactive third-person/urban web games** (distil
 10. **Shadow Mapping:** dynamic shadow map tracking moving characters (`castShadow` / tight frustum).
 11. **Planar Reflections:** mirrored render-target camera pass on flat/wet ground (`Reflector`).
 12. **Depth of Field:** post-process focus lock on the hero character with soft background bokeh blur.
+
+---
+
+## 4. Precision Prompt Vocabulary (Replace *"Make It Realistic"*)
+
+Name **one exact pass/term per iteration** (keeps AI geometry & controls intact between steps — distilled from `@mrcontent.ai` creature/vehicle/scene demos):
+
+- **Lighting (`1` per shot):** `Underlighting` (horror bounce from below) · `Rim light` (edge backlight) · `Split lighting` (50/50 side contrast) · `Volumetric light` (visible dust/shaft beams) · `Golden hour` (low warm sun) · `Soft light` · `Rembrandt` (cheek triangle) · `Silhouette` · `Low key` · `Practical light` (in-frame lamp/candle).
+- **3D Surface Style (`1` style at a time — mixing two confuses):** `Knitted` · `Claymation` · `Low poly` · `Voxel` · `Origami` · `Cel shading` · `Needle felt` · `Inflatable` · `Stained glass` · `Wireframe`.
+- **Camera Moves (`1` per clip):** `Dolly zoom` · `Orbit` · `Crane up` · `Whip pan` · `Rack focus` · `Push in` · `Pull out` · `Tracking shot` · `Dutch angle` · `Tilt up`.
+- **Web Micro-FX (`≤2` per page):** `Magnetic button` · `Stacking cards` · `Number ticker` · `Text scramble` · `Shared element transition` · `Marquee` · `Parallax` · `Tilt card` · `Scroll reveal` · `Skeleton shimmer`.
+- **Creature / Urban Game Upgrade Rule:** run `Procedural Geometry / Instancing` → `PBR Textures` (code-generated `normalMap` + `roughnessMap`) → `Atmospheric Scattering` → `Volumetric Clouds` / `Planar Reflections` → `GPU Particles` + `Emissive Bloom` → `Motion Blur` + `ACES Color Grading` **one step at a time** (*"keep gameplay unchanged"*).
