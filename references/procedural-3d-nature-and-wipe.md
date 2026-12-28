@@ -33,3 +33,22 @@ For interactive web demos and `9:16` social captures, render **the exact same ca
 - **Left / final side:** full `12`-pass lit scene · **Right / naive side:** flat `0`-pass primitive blocks.
 - **Top-left minimal progress card:** `PASS 04 / 12 · Procedural textures` + one short plain-language line saying what just changed.
 - **Low-end mobile guardrail:** keep passes `8` (planar reflection) and `12` (bloom) automatically behind `Auto / High` quality caps so budget phones stay smooth at `1.0×` DPR (disable `Reflector` and vertex-bake AO on `Low`).
+
+---
+
+## 3. 12-Technique WebGL Game-Dev Realism Ladder (Character & Real-Location Scenes)
+
+Complementary checklist for **interactive third-person/urban web games** (distilled from `@arieladhidevara` / *thejawara.com* breakdown — replace vague *"make it realistic"* prompts with the exact technique):
+
+1. **Skeletal Animation:** skinned rig/joints drive body + clothing deformation (`SkinnedMesh` / `AnimationMixer`).
+2. **Texture Mapping:** 2D albedo/diffuse image maps supply color, fabric weave, and surface pattern.
+3. **Normal Mapping:** tangent-space normal maps fake surface relief under dynamic light without extra polygons.
+4. **Sky Dome:** inverted panoramic sphere/dome surrounding the entire map for horizon & sky continuity.
+5. **Camera Projection:** project reference photographs onto low-poly proxy boxes/facades to match real-world landmarks cheaply.
+6. **Parallax:** layer near/mid/far props at distinct depths so foreground passes faster than background during camera motion.
+7. **Alpha Cutout:** transparency texture with hard `alphaTest` threshold to shape crisp leaf/fence silhouettes without sorting artifacts.
+8. **Sprite Animation:** cycle `3` lightweight sprite frames for distant crowds/spectators so backgrounds feel alive at near-zero draw cost.
+9. **Light Baking:** precompute static bounce lighting once into a **`lightMap`**, keeping runtime GPU cost flat.
+10. **Shadow Mapping:** dynamic shadow map tracking moving characters (`castShadow` / tight frustum).
+11. **Planar Reflections:** mirrored render-target camera pass on flat/wet ground (`Reflector`).
+12. **Depth of Field:** post-process focus lock on the hero character with soft background bokeh blur.
