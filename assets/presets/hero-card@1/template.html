@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" data-theme="{{THEME}}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{TITLE}}</title>
+  <style>
+    :root { --bg:#0c0f14; --card:#141922; --ink:#f3f4f6; --muted:#9ca3af; --border:rgba(255,255,255,.1); --accent:{{ACCENT_HEX}}; }
+    [data-theme="light"] { --bg:#f7f7f5; --card:#ffffff; --ink:#111827; --muted:#4b5563; --border:rgba(17,24,39,.1); }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { min-height:100vh; display:grid; place-items:center; padding:32px; background:var(--bg); color:var(--ink); font-family:Inter,system-ui,sans-serif; }
+    .hero { width:min(960px,100%); background:var(--card); border:1px solid var(--border); border-left:8px solid var(--accent); border-radius:20px; padding:56px 52px; box-shadow:0 24px 70px rgba(0,0,0,.22); }
+    .badge { display:inline-block; font-size:13px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); margin-bottom:20px; }
+    h1 { font-size:clamp(34px,5vw,56px); line-height:1.05; letter-spacing:-.03em; margin-bottom:18px; }
+    p { font-size:clamp(16px,2vw,21px); line-height:1.5; color:var(--muted); max-width:64ch; margin-bottom:32px; }
+    .cta { display:inline-flex; align-items:center; gap:10px; padding:14px 24px; border-radius:12px; background:var(--accent); color:#fff; font-weight:700; text-decoration:none; }
+  </style>
+</head>
+<body>
+  <main class="hero">
+    <span class="badge">PRISM · {{THEME}}</span>
+    <h1>{{TITLE}}</h1>
+    <p>{{SUBTITLE}}</p>
+    <a class="cta" href="#start">Open Preset</a>
+  </main>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "id": "hero-card@1",
+  "title": "Editorial Web Hero Card",
+  "engine": "html-css-playwright",
+  "template": "template.html",
+  "output": "index.html",
+  "viewport": { "width": 1280, "height": 720 },
+  "params": {
+    "title": { "type": "string", "default": "Build once, customize cleanly", "min_length": 1, "max_length": 64 },
+    "subtitle": { "type": "string", "default": "Zero-bloat parameterized UI preset ready for desktop and mobile.", "min_length": 1, "max_length": 140 },
+    "accent": { "type": "hex_color", "default": "#2563eb" },
+    "theme": { "type": "enum", "default": "dark", "choices": ["dark", "light"] }
+  }
+}

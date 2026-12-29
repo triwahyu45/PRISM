@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "presets": [
+    {
+      "id": "hero-card@1",
+      "title": "Editorial Web Hero Card",
+      "tags": ["web", "ui", "hero", "landing", "html"],
+      "when": "Clean dark/light editorial hero showcase card with validated accent & copy.",
+      "knobs": ["title", "subtitle", "accent", "theme"],
+      "path": "assets/presets/hero-card@1"
+    }
+  ]
+}
