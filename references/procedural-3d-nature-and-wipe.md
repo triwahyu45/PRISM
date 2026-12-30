@@ -53,6 +53,8 @@ Complementary checklist for **interactive third-person/urban web games** (distil
 11. **Planar Reflections:** mirrored render-target camera pass on flat/wet ground (`Reflector`).
 12. **Depth of Field:** post-process focus lock on the hero character with soft background bokeh blur.
 
+*Character pairing:* for the 10-step hero **character** realism ladder (`Wireframe Overlay → LBS → Two-Bone IK → UV Checker → Tangent-Space Normals → GGX Roughness → Facial Blendshapes → Three-Point Light → PCF Shadows → DoF`), load `KAGAMI`'s `parametric-photo-to-3d-character.md` §5.
+
 ---
 
 ## 4. Precision Prompt Vocabulary (Replace *"Make It Realistic"*)
