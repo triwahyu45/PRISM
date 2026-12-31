@@ -66,3 +66,22 @@ Name **one exact pass/term per iteration** (keeps AI geometry & controls intact 
 - **Camera Moves (`1` per clip):** `Dolly zoom` · `Orbit` · `Crane up` · `Whip pan` · `Rack focus` · `Push in` · `Pull out` · `Tracking shot` · `Dutch angle` · `Tilt up`.
 - **Web Micro-FX (`≤2` per page):** `Magnetic button` · `Stacking cards` · `Number ticker` · `Text scramble` · `Shared element transition` · `Marquee` · `Parallax` · `Tilt card` · `Scroll reveal` · `Skeleton shimmer`.
 - **Creature / Urban Game Upgrade Rule:** run `Procedural Geometry / Instancing` → `PBR Textures` (code-generated `normalMap` + `roughnessMap`) → `Atmospheric Scattering` → `Volumetric Clouds` / `Planar Reflections` → `GPU Particles` + `Emissive Bloom` → `Motion Blur` + `ACES Color Grading` **one step at a time** (*"keep gameplay unchanged"*).
+
+---
+
+## 5. 12 Engine-Agnostic 3D Game Rendering Passes (Unity / Godot / Unreal / Three.js)
+
+Apply **one pass per iteration**, add an **on/off toggle** for each pass, and compare screenshots before proceeding (clean-room checklist inspired by stylized anime-field game look-dev):
+
+1. **Camera-Stable Low-Sun Soft Shadows:** blur shadow edges and snap/stabilize texels so shadows never shimmer when the camera moves.
+2. **Subtle Contact AO:** darken deep grass roots, corners, gaps, and plant bases without heavy black halos.
+3. **3-Scale Ground Procedural Noise:** layer macro *patches*, mid *bumps*, and micro *grains*; break up straight path edges naturally.
+4. **Half-Res Ripple Planar Reflection:** render a flipped camera at `0.5×` resolution onto water and distort with normal/ripple waves.
+5. **Surface Roughness Map Discipline:** keep worn/wet stones glossy and gaps/soil matte across **every** material (prevents uniform plastic sheen).
+6. **Tangent-Space Normal Mapping:** catch directional light across bumps and cracks on paving/walls with zero extra triangles.
+7. **Selective Emissive Bloom:** restrict soft glow strictly to lamps and truly bright HDR sources (`threshold >= 0.85`).
+8. **Depth-Fading Water Caustics:** project animated light-pattern caustics onto river beds, fading smoothly with water depth.
+9. **Foliage Subsurface Scattering:** let sunlight glow warmly through back-lit leaves and grass blades.
+10. **Hero Fresnel Rim Light:** add a thin warm edge rim light on the hero silhouette, strongest toward the sun side.
+11. **Sky-Tinted Distance Volumetric Fog:** tint far atmospheric haze with the sky color while keeping the foreground crystal clear.
+12. **ACES Filmic Tone Mapping:** roll off bright highlights cleanly and keep saturated anime/stylized hues rich instead of clipped.
