@@ -1,0 +1,4 @@
+interface:
+  display_name: "PRISM"
+  short_description: "Build and review web interfaces, motion, and interactive diagrams."
+  brand_color: "#2563EB"
