@@ -81,3 +81,5 @@ Adapted from [`heydamir/unslop`](https://github.com/heydamir/unslop) (CC-BY-4.0,
 9. **Motion:** Kill idle loops (`animate-pulse`/`ping`, heading shimmer, breathing glows, `transition-all`, bouncy hover scales); animate only named `color`/`opacity`/`transform` with one calm curve and at most one entrance on load.
 
 *Polish mode rule:* If a screen only shows light slop, fix only audited issues around the existing brand. If no slop is present, say so plainly and stop.
+
+*Tactile 3D & interactive storytelling benchmark:* load [`tactile-3d-anti-slop-playbook.md`](tactile-3d-anti-slop-playbook.md) for domain-native UI metaphors, 3D-to-DOM theme coupling, height-aware laptop/mobile rules, and real-device collision guardrails.
