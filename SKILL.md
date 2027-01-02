@@ -1,6 +1,6 @@
 ---
 name: prism
-description: "PRIMARY frontend Web Motion, UI Craft, Anti-Slop Image Generation & Interactive 3D Showroom suite (GSAP 3, SVG diagrams, Three.js showrooms, Teardown cutaways, optical image prompting, Karpathy surgical diffs, Playwright/DevTools desktop+mobile QA). Use when building interactive web apps, UIs, WebGL showrooms/games, or non-slop image prompts. NOT for offline MP4 video rendering (studio/atelier)."
+description: "PRIMARY frontend Web Motion, UI Craft, Anti-Slop Image Prompts & Interactive 3D Showroom suite (GSAP 3, SVG diagrams, Three.js, cutaways, Karpathy diffs, Playwright QA). Use for interactive web apps, UIs, WebGL showrooms/games, or optical image prompts. NOT for offline MP4 video rendering (studio/atelier)."
 license: MIT
 compatibility: Node.js, modern browser / Playwright / Chrome DevTools
 ---
