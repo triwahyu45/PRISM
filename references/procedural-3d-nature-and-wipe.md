@@ -85,3 +85,40 @@ Apply **one pass per iteration**, add an **on/off toggle** for each pass, and co
 10. **Hero Fresnel Rim Light:** add a thin warm edge rim light on the hero silhouette, strongest toward the sun side.
 11. **Sky-Tinted Distance Volumetric Fog:** tint far atmospheric haze with the sky color while keeping the foreground crystal clear.
 12. **ACES Filmic Tone Mapping:** roll off bright highlights cleanly and keep saturated anime/stylized hues rich instead of clipped.
+
+---
+
+## 6. 20-Stage Urban Interior & Weathering Ladder (`v1 → v20`)
+
+Distilled from `@afterglowstudiodev` (`Dhql4xoRdbK`, 2027-01-01, NYC-style subway station escalation — *"20 versions. All code."*). Geometry stays **100% locked from `v9` onward** while each station layers one concrete visual pass, proving real procedural/code 3D (not generative AI video).
+
+### 4-Phase Breakdown
+
+1. **2D Retro Escalation (`v1–v5`)** — establishes composition and palette before entering 3D:
+   - **`v1` Big Pixels:** coarse grayscale pixel grid hinting perspective lines.
+   - **`v2` + Color:** flat solid palette (hero red, yellow safety strip, slate walls/floor, dark tunnel).
+   - **`v3` + Train:** finer pixel blocks defining cab door, windows, destination bar, and receding car sides.
+   - **`v4` + Pixel Art:** ordered **Bayer / checkerboard dithering** for shaded depth.
+   - **`v5` + Station:** dithered architectural silhouette (ceiling beams, light strips, columns, opposite wall).
+2. **3D Form, Micro-Geometry & Clean PBR (`v6–v12`)** — locks real-world proportions and metal response:
+   - **`v6` + 3D:** flat-shaded/unlit polygon geometry with crisp perspective.
+   - **`v7` + Light:** distance/tunnel falloff, soft shadows, emissive light strips, and headlights/sign glow.
+   - **`v8` + Textures:** low-res procedural concrete ceiling, floor, tile wall, and car body maps.
+   - **`v9` + Real Shapes:** major silhouette upgrade (corrugated siding, `CanvasTexture` signage/LED headers, wipers, storm door, I-beam columns, ribbed light housings).
+   - **`v10` + Nuts & Bolts:** micro-geometry (rivets, window gaskets, anti-climber bumper ribs, tactile yellow strip bumps, column brackets).
+   - **`v11` + Real Metal:** PBR `MeshPhysicalMaterial` metallic/roughness (brushed stainless siding + `PMREMGenerator` envMap, glossy painted trim).
+   - **`v12` + Neon Lights:** HDR emissive fluorescent/neon tubes + selective `UnrealBloomPass` and deeper tunnel contrast.
+3. **5-Layer Urban Weathering & Clutter (`v13–v17` — primary photorealism multiplier):**
+   - **`v13` + Old Paint:** paint wear, chipping, and grime streaks on painted columns/beams/trim.
+   - **`v14` + Rust:** corrosion and soot staining along girders, trackside walls, light fixtures, and front seams.
+   - **`v15` + Old Concrete:** stained, cracked, pitted concrete slabs plus grounded props (e.g., wet-floor caution sign).
+   - **`v16` + Pipes & Cables:** overhead conduit pipes, junction boxes, cable runs, and platform clutter/trash bin.
+   - **`v17` + Puddles:** flat-floor planar **`Reflector`** masked by a procedural puddle roughness/alpha map for razor-sharp train, pillar, and light reflections.
+4. **Imperfect Practicals, Camera & Climax (`v18–v20`):**
+   - **`v18` + Bad Lights:** uneven, flickering, or burnt-out fluorescents paired with dim warm-amber emergency tubes.
+   - **`v19` + Real Camera:** `ACESFilmicToneMapping`, subtle lens distortion/chromatic aberration, film grain, vignette, and DoF/motion blur.
+   - **`v20` Last Stop:** max litter/grating/peeling ceiling detail + **dynamic blackout climax** (overheads drop to emergency amber while an express train's volumetric headlights sweep dynamic pillar shadows across wet floor reflections, then seamless cut back to `v1`).
+
+### Showcase Transition & Performance Guardrail
+- **Transition:** shrinking/receding glowing rectangular portal window holding the previous stage over the next with brief radial zoom blur (`v20 → v1` seamless loop).
+- **Real-Time WebGL vs Offline Capture:** ~90–95% is genuinely achievable in live desktop Three.js WebGL2/WebGPU when static AO is baked, real-time shadow-casting lights are capped (`1–2` hero lights + emissive/baked bounce), and planar `Reflector` runs at `0.5×` resolution. For zero-compromise social videos (`v20` dense conduit shadows + multi-pass radial blur with zero shimmer), render frame-stepped via headless Three.js/Playwright or Blender `bpy` (`ATELIER`/`STUDIO`).
